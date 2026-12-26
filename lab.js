@@ -133,7 +133,7 @@ function example(task){
   $('stress').replaceChildren();
   for(const [sample,key,caption] of [[control,'output','Restored · no added noise'],[mixed,'input','Input · added σ 25'],[mixed,'output','Restored · added σ 25']]){
     const f=document.createElement('figure');
-    f.innerHTML='<img src="trace/'+sample.scene+'/'+key+'.png" alt="'+caption+'"><figcaption>'+caption+'</figcaption>';
+    f.innerHTML='<img loading="lazy" src="trace/'+sample.scene+'/'+key+'.png" alt="'+caption+'"><figcaption>'+caption+'</figcaption>';
     $('stress').append(f);
   }
   $('stressCaption').textContent=sets[task]+' / '+ids[task]+'    ·    Restored PSNR '+fixed(control.db)+' → '+fixed(mixed.db)+' dB. '+({derain:'Rain streaks remain visible in the noisy case.',enhance:'The lanes stay dark after restoration when noise is added.',dehaze:'Compare the shadows and the edges of the towers.'})[task];

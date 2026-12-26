@@ -11,7 +11,7 @@ function walk(n){
  const key=$('walkScene').value,gate=GATES[key],d=cases.find(r=>r.scene===key),m=d.layers[2];
  const dir='trace/'+key+'/',s='study/'+key+'/';
  const film=$('frames');
- const card=(title,path,caption)=>'<figure><div class="panel">'+(path.startsWith('<')?path:'<img alt="'+title+'" src="'+path+'">')+'</div><figcaption>'+title+'<span>'+caption+'</span></figcaption></figure>';
+ const card=(title,path,caption)=>'<figure><div class="panel">'+(path.startsWith('<')?path:'<img loading="lazy" alt="'+title+'" src="'+path+'">')+'</div><figcaption>'+title+'<span>'+caption+'</span></figcaption></figure>';
  const mask=card('Learned mask','<canvas id="walkMask" width="160" height="160"></canvas>',m.bins+' of '+(m.w*m.h).toLocaleString('en-US')+' bins');
  const low=card('Low guide',dir+'3/low.png',m.bins?'Inverse FFT · center':'Empty mask · zero guide');
  const high=card('High guide',dir+'3/high.png','Inverse FFT · complement');
@@ -74,7 +74,7 @@ function match(){
   const label=i?'Rain100L · '+d.rain:'BSD68 · '+d.bsd+' · σ 25';
   const score=(k,n)=>['input','restored'].map(v=>fixed(d[task+'_'+v+'_'+k],n)).join(' → ');
   const path=mode==='fft'?task+'-fft':mode==='target'?'target':task+'-restored';
-  return '<figure><figcaption>'+label+'</figcaption><div class="reveal"><img alt="'+label+' '+mode+'" src="'+dir+path+'.png">'+(mode==='wipe'?'<img class="raw" alt="Degraded frame" src="'+dir+task+'-input.png"><span></span><b>Input</b><b>AdaIR</b>':'')+'</div><p>'+score('psnr_db',2)+' dB &nbsp; / &nbsp; SSIM '+score('ssim',4)+'</p></figure>';
+  return '<figure><figcaption>'+label+'</figcaption><div class="reveal"><img loading="lazy" alt="'+label+' '+mode+'" src="'+dir+path+'.png">'+(mode==='wipe'?'<img loading="lazy" class="raw" alt="Degraded frame" src="'+dir+task+'-input.png"><span></span><b>Input</b><b>AdaIR</b>':'')+'</div><p>'+score('psnr_db',2)+' dB &nbsp; / &nbsp; SSIM '+score('ssim',4)+'</p></figure>';
  }).join('');
  $('pairNote').textContent=mode==='fft'?'Spectrum of input minus clean target, averaged across RGB before the FFT. Each log magnitude is scaled to its own peak. Look for directional streaks in the rain spectrum. These are image residuals, not decoder features.':mode==='target'?'Both datasets share this exact clean RGB target. The readouts compare the degraded and restored images against it.':'Drag across either image or use the slider to reveal both inputs together. Metrics compare input → output for this scene.';
  const index=keys.findIndex(k=>k==='denoise_25-'+d.bsd+'-25');

@@ -10,7 +10,7 @@
 <header><div class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
 <nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#paired">Paired scenes</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
-<a class="paper" href="https://arxiv.org/pdf/2403.14614" target="_blank" rel="noopener">Read paper ↗</a>
+<a class="paper" href="#filmTour">▶ Watch film</a>
 <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation">☰</button>
 </div></header>
 <main>
@@ -44,6 +44,16 @@
 <div id="patches" hidden><p>Move across the large image to inspect the same 128 × 128 region in all three originals.</p><div class="crops"><figure><div></div><figcaption>Input</figcaption></figure><figure><div></div><figcaption>AdaIR-5D</figcaption></figure><figure><div></div><figcaption>Ground truth</figcaption></figure></div></div>
 <div class="under"><span>Drag the divider. Scroll or pinch to zoom, then drag to pan. Double-click to reset. Scores cover the full image.</span><button id="follow">Inspect this scene in the lab ↗</button></div>
 </div></div>
+<section id="filmTour"><div class="wrap">
+<div class="filmTitle"><small>Project film &nbsp; / &nbsp; 01:00</small><a href="adair.mp4" download>Download MP4 ↓</a></div>
+<h2>Five restorations in one minute</h2>
+<div class="cinema">
+<video id="reel" controls playsinline preload="none" poster="film-cover.jpg" aria-label="AdaIR results and experiments, silent with English text" aria-describedby="filmNote" src="adair.mp4"><a href="adair.mp4">Open the video</a></video>
+<div id="chapters" aria-label="Jump to a chapter"></div>
+</div>
+<p class="fine" id="filmNote">Silent film with English captions. Wipes compare saved predictions with degraded inputs. Some views are cropped for framing. Scores use the full evaluated frames.</p>
+<details><summary>Read the film summary</summary><p>The same AdaIR-5D checkpoint removes haze, brightens a dark room, suppresses rain and noise, and reduces motion blur. On a shared vase photograph, the rain residual has directional bands while the noise residual is diffuse. In the 512 px city crop, just four frequency bins hold 88.71% of the projected energy. The high branch weights locations and the low branch weights channels. On LOL-v1, adding noise reduces mean restored PSNR from 23.00 to 7.74 dB. The main evaluation covers 293 pairs, including two sampled datasets.</p></details>
+</div></section>
 <section id="overview"><div class="wrap">
 <small>Independent experiments</small>
 <h2>What we found</h2>
@@ -110,6 +120,16 @@
 <p>We resized a fixed crop of the glass towers. In block 3, the learned factors barely moved. Rounding the radii down to whole bins changed the central mask from empty to 2 × 2. Select a size to inspect the recorded features.</p>
 <div id="scaleStrip"></div>
 <p class="fine">White squares show retained bins in the central 16 × 16 region. Energy is measured across all projected channels. Resized crops are separate from the full-image benchmark.</p>
+<div id="denseProbe">
+<div class="row"><small>Follow-up &nbsp; / &nbsp; Two scenes, nine sizes</small><a href="resolution.csv" download>All 54 mask records ↓</a></div>
+<h3>Where does the first jump occur?</h3>
+<p>Both scenes first retain four bins at 512 px in this sweep. The tower crop holds more energy in those bins than the bowling alley. The threshold depends on the feature size and learned factors.</p>
+<div id="sweepPlot"></div>
+<label for="sweepIndex">Input side length <output id="sweepLabel"></output></label>
+<input id="sweepIndex" type="range" min="0" max="8" value="4" step="1">
+<div id="sweepValues" aria-live="polite"></div>
+<p class="fine">Block 3 low-frequency energy. Lines connect sampled sizes only. These 18 follow-up runs include six repeat checks and are separate from the 1,014-run analysis above.</p>
+</div>
 <h3 id="explorer">Explore 50 recorded conditions</h3>
 <p id="sourceNote"></p>
 <div class="hero"><div class="intro">
@@ -189,4 +209,4 @@
 <p>Evaluation images come from BSD68 (color), Rain100L, RESIDE SOTS-Outdoor, GoPro and LOL-v1. See the <a href="https://github.com/c-yn/AdaIR/blob/main/INSTALL.md">authors’ data guide</a> for dataset sources. Visual references for the presentation include <a href="https://rover-xingyu.github.io/LoopViM/">LoopViM</a>, <a href="https://cat-4d.github.io/">CAT4D</a> and <a href="https://kaist-viclab.github.io/AVSR-Diff/">AVSR-Diff</a>.</p>
 <div class="buttons"><a href="masks.csv" download>3,042 mask records ↓</a><a href="conditions.csv" download>Experiment scores ↓</a><a href="https://arxiv.org/abs/2403.14614">arXiv ↗</a></div></details>
 </div></section></main><footer class="wrap row">AdaIR · ICLR 2025 reproduction<a href="#top">Back to top ↑</a></footer>
-<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script></body></html>
+<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script></body></html>

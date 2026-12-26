@@ -78,3 +78,25 @@
 #paired .reveal:has(.raw){touch-action:pan-y}
 @media(max-width:380px){#matchScene{max-width:155px}}
 @media(min-width:821px){.phase0 .panel,.phase4 .panel{aspect-ratio:1.35}.panel>*{position:absolute;inset:0}#walkMask{object-fit:contain}}
+
+#filmTour{background:#0e2134;color:white;border:0}
+#filmTour small,#filmTour a{color:#8fead9}
+#filmTour p{color:#b6cada}
+.filmTitle,#sweepValues{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.cinema{display:grid;grid-template-columns:minmax(0,1fr) 235px;gap:22px;align-items:center;margin-top:30px}
+#reel{width:100%;display:block;aspect-ratio:16/9;border-radius:12px;background:#071422;outline:1px solid #ffffff25}
+#chapters{display:grid;gap:3px}
+#chapters button{text-align:left;border:0;border-radius:7px;background:transparent;color:#d7e5f2;padding:13px 9px}
+#chapters span{font:14px Consolas,monospace;color:#89d9d2;margin-right:12px}
+#chapters button:hover,#chapters button[aria-current=true]{background:#1a4053;color:#aaffed}
+#filmTour details{border-color:#2c445c}
+#denseProbe{padding:30px;border:1px solid #d5e3e6;border-radius:16px;background:#fff;margin-top:34px}
+#denseProbe h3{margin-top:18px}
+#sweepPlot svg{width:100%;display:block;cursor:crosshair;fill:#365065;font:13px Segoe UI,Arial,sans-serif}
+#sweepIndex{width:100%;margin:14px 0;accent-color:var(--green)}
+#sweepLabel{color:var(--green);margin-left:10px}
+#sweepValues{justify-content:start;gap:14%;font-size:14px}
+#sweepValues strong{font-size:26px;display:block;font-variant-numeric:tabular-nums}
+#denseProbe .fine{margin-bottom:0}
+@media(max-width:960px){.cinema{grid-template-columns:1fr}#chapters{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:650px){#chapters{grid-template-columns:repeat(2,1fr)}#chapters button{padding:7px 3px;font-size:12px}#chapters span{margin-right:6px;font-size:12px}#denseProbe{padding:12px}#sweepPlot svg{font-size:11px}#sweepValues{gap:6%;font-size:12px}#filmTour a{font-size:13px}}
