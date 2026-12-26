@@ -4,12 +4,12 @@
 <title>AdaIR — Adaptive All-in-One Image Restoration | ICLR 2025</title>
 <meta name="description" content="Explore AdaIR-5D across five image restoration tasks with paired examples, decoder traces, interactive Fourier analysis and independent experiments.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="insights.css">
+<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css">
 </head><body id="top">
 <a class="skip" href="#demo">Skip to interactive results</a>
 <header><div class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
-<nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
+<nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#paired">Paired scenes</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
 <a class="paper" href="https://arxiv.org/pdf/2403.14614" target="_blank" rel="noopener">Read paper ↗</a>
 <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation">☰</button>
 </div></header>
@@ -37,12 +37,12 @@
 <span class="tag left" id="leftTag">Input</span><span class="tag right">AdaIR-5D</span>
 <button class="expand" id="expand" aria-label="Expand comparison" title="Expand comparison"><svg viewBox="0 0 24 24"><path d="M4 10V4H10M14 4H20V10M20 14V20H14M4 14V20H10"/></svg></button></div>
 <div class="tools"><div class="row"><button id="prev" aria-label="Previous scene">←</button><span id="num"></span><button id="next" aria-label="Next scene">→</button></div>
-<div class="row"><button id="auto">▶ Sweep</button><button id="fit">Full image</button><button id="truth">Reference</button><button id="zoom">Inspect 3×</button></div></div>
+<div class="row"><button id="auto">▶ Sweep</button><button id="fit">Full image</button><button id="truth">Reference</button></div><div class="row"><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Toggle 3× zoom">1.0×</button><button id="more" aria-label="Zoom in">+</button><button id="resetView">Reset</button></div></div>
 </div>
 <div class="film" id="film"></div>
 <div class="readouts"><div><small id="origin"></small><h3 id="subject"></h3></div><div id="quality" aria-live="polite"></div><button id="detailsToggle" aria-expanded="false" aria-controls="patches">Compare crops ＋</button></div>
 <div id="patches" hidden><p>Move across the large image to inspect the same 128 × 128 region in all three originals.</p><div class="crops"><figure><div></div><figcaption>Input</figcaption></figure><figure><div></div><figcaption>AdaIR-5D</figcaption></figure><figure><div></div><figcaption>Ground truth</figcaption></figure></div></div>
-<div class="under"><span>Drag the divider or use the arrow keys. Metrics cover the full evaluated image.</span><button id="follow">Inspect this scene in the lab ↗</button></div>
+<div class="under"><span>Drag the divider. Scroll or pinch to zoom, then drag to pan. Double-click to reset. Scores cover the full image.</span><button id="follow">Inspect this scene in the lab ↗</button></div>
 </div></div>
 <section id="overview"><div class="wrap">
 <small>Independent experiments</small>
@@ -58,11 +58,16 @@
 <div class="abstract"><h2>One model for five kinds of damage.</h2>
 <div><p>A rainy street and a dim room call for different corrections. AdaIR takes a single RGB image without a task label. It uses the image’s frequency content to guide a Transformer as it reconstructs details at three scales.</p>
 <p>Each adaptive frequency learning block (AFLB) splits a projection of the original input into low and high bands. The two branches exchange spatial and channel information before feeding it back into the decoder.</p></div></div>
-<div class="explain">
-<div id="methodSteps" class="buttons"></div>
-<div class="schematic"><canvas id="network" aria-label="Animated AdaIR data flow"></canvas></div>
-<div class="row"><div id="stepText" aria-live="polite"></div><button id="playSteps">▶ Play steps</button></div>
+<div class="studio">
+<div class="row"><div><small>RECORDED WALKTHROUGH &nbsp; / &nbsp; AFLB 3</small><h3>Follow the signal</h3></div><select id="walkScene" aria-label="Recorded scene"></select></div>
+<div class="row"><div id="methodSteps" class="buttons"></div><button id="playSteps">▶ Play steps</button></div>
+<div id="frames"></div>
+<div id="timeline"></div>
+<p id="stepText" aria-live="polite"></p>
+<div class="row"><a id="toTrace" href="#explorer">Inspect this recording ↓</a><button id="stepNext">Next step →</button></div>
 </div>
+<details><summary>How the walkthrough was recorded</summary><p>We replayed six inputs through AdaIR-5D and recorded block 3 with forward hooks. Every saved RGB prediction matched the original 8-bit result pixel for pixel. We checked the fusion by recomputing the projection of the two gated branches. The sequence animates saved tensors. The browser does not run the network.</p>
+<p>Guides are channel means of inverse-transform magnitudes. Attention and fusion maps show mean absolute activation, scaled independently for visibility. Compare patterns rather than brightness. Spatial weights and channel bars use the same fixed 0–1 scale. The enlarged mask only shows the central 16 × 16 bins.</p></details>
 <details class="arch"><summary>Explore the full architecture</summary>
 <a href="architecture.svg" target="_blank"><img class="diagram" loading="lazy" src="architecture.svg" alt="Encoder, decoder and adaptive frequency learning block"></a>
 <div class="row"><a href="architecture.svg" target="_blank">Open SVG ↗</a><a href="architecture.drawio" download>Editable diagram ↓</a></div></details>
@@ -82,6 +87,19 @@
 <details><summary>Evaluation protocol and limitations</summary>
 <p>We center-cropped each image to multiples of 16, used FP32 with a batch size of one, and calculated image-wise RGB PSNR and SSIM on rounded 8-bit results. Timing covers synchronized GPU forward passes only. Peak allocation is measured by PyTorch. Different resolutions make runtime comparisons task-specific.</p>
 <p>The viewer uses saved predictions. Only the Paper column comes from Table 5. Noise draws, preprocessing and evaluation code can affect agreement. For each image we use the corresponding clean target, including for the synthetic noise experiments.</p><a href="evaluation.csv" download>Evaluation summary ↓</a></details>
+</div></section>
+<section id="paired"><div class="wrap">
+<small>Paired experiment &nbsp; / &nbsp; BSD68 × Rain100L</small>
+<h2>One photograph, two degradations</h2>
+<p>We found 24 distinct clean images shared by both test sets. Compare Gaussian noise (σ = 25) and synthetic rain on exactly the same pixels. Both sets of results use the same AdaIR-5D weights.</p>
+<div class="row"><div class="row"><button id="pairPrev" aria-label="Previous matched scene">←</button><select id="matchScene" aria-label="Matched scene"></select><button id="pairNext" aria-label="Next matched scene">→</button></div><div class="buttons" id="pairMode"></div></div>
+<div id="matchGrid"></div>
+<div id="matchDivider"><label>Reveal degraded inputs <input id="pairedWipe" type="range" min="0" max="100" value="48"></label></div>
+<p class="fine" id="pairNote"></p>
+<div class="row"><div class="buttons" id="pairWalk"></div><a href="study/pairs.csv" download>Download all 24 pairs ↓</a></div>
+<details open><summary>Across all matched images</summary>
+<div class="scroll"><table><thead><tr><th>Degradation</th><th>Input PSNR</th><th>Output PSNR</th><th>Input SSIM</th><th>Output SSIM</th></tr></thead><tbody id="matchedScores"></tbody></table></div>
+<p class="fine">We compared the clean RGB arrays after cropping and removed one duplicate, keeping rain-003 over rain-004. Scores are image-wise means over 24 unique targets. PSNR is in dB. Rain and noise have different starting severities, so these scores do not rank task difficulty.</p></details>
 </div></section>
 <section id="lab"><div class="wrap"><small>03 &nbsp; / &nbsp; FREQUENCY LAB</small>
 <h2>When does the mask become empty?</h2>
@@ -128,7 +146,7 @@
 <p>Use the current input’s central grayscale crop. This browser FFT uses a symmetric, adjustable rectangle. It does not change AdaIR or run a new model prediction.</p>
 <div class="row fftSource"><label>Input for this experiment<select id="fftScene"></select></label><a href="#traces">View model trace ↑</a></div><div class="grid four">
 <figure><canvas id="gray"></canvas><figcaption>Grayscale · 256 × 256</figcaption></figure>
-<figure><canvas id="mag"></canvas><figcaption>FFT · retained in mint</figcaption></figure>
+<figure><canvas id="mag"></canvas><figcaption>Drag the spectrum to resize the mask</figcaption></figure>
 <figure><canvas id="lf"></canvas><figcaption>Low pass · intensity</figcaption></figure>
 <figure><canvas id="hf"></canvas><figcaption>High pass · signed, 3× gain</figcaption></figure>
 </div>
@@ -171,4 +189,4 @@
 <p>Evaluation images come from BSD68 (color), Rain100L, RESIDE SOTS-Outdoor, GoPro and LOL-v1. See the <a href="https://github.com/c-yn/AdaIR/blob/main/INSTALL.md">authors’ data guide</a> for dataset sources. Visual references for the presentation include <a href="https://rover-xingyu.github.io/LoopViM/">LoopViM</a>, <a href="https://cat-4d.github.io/">CAT4D</a> and <a href="https://kaist-viclab.github.io/AVSR-Diff/">AVSR-Diff</a>.</p>
 <div class="buttons"><a href="masks.csv" download>3,042 mask records ↓</a><a href="conditions.csv" download>Experiment scores ↓</a><a href="https://arxiv.org/abs/2403.14614">arXiv ↗</a></div></details>
 </div></section></main><footer class="wrap row">AdaIR · ICLR 2025 reproduction<a href="#top">Back to top ↑</a></footer>
-<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script></body></html>
+<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script></body></html>

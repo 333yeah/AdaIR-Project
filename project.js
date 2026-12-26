@@ -44,15 +44,72 @@ function crop(){
    el.style.backgroundPosition=offsets.join('% ')+'%';
  });
 }
+let factor=1,shift=[0,0],gesture=null;
+const fingers=new Map();
+const bound=(v,a,b)=>Math.max(a,Math.min(b,v));
+function renderZoom(){
+ zoomed=factor>1;
+ shift=shift.map(v=>bound(v,1-factor,0));
+ for(const id of ['cleaned','degraded']){
+  $(id).style.transformOrigin='0 0';
+  $(id).style.transform='translate('+shift[0]*100+'%,'+shift[1]*100+'%) scale('+factor+')';
+ }
+ $('zoom').textContent=factor.toFixed(1)+'×';
+ $('zoom').setAttribute('aria-pressed',zoomed);
+ $('less').disabled=!zoomed;$('more').disabled=factor>=8;
+ area.classList.toggle('magnified',zoomed);
+ focusAt(.5,.5);
+}
 function focusAt(x,y){
- point=[x,y];area.style.setProperty('--px',x*100+'%');area.style.setProperty('--py',y*100+'%');
+ point=[(x-shift[0])/factor,(y-shift[1])/factor];
  if(!$('patches').hidden)crop();
 }
-area.addEventListener('pointermove',e=>{
- const r=area.getBoundingClientRect();focusAt((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);
-});
+function resetZoom(){factor=1;shift=[0,0];renderZoom()}
+function magnify(value,at=[.5,.5],from=at){
+ const next=bound(value,1,8);
+ shift=shift.map((v,i)=>at[i]-(from[i]-v)*next/factor);
+ factor=next;renderZoom();focusAt(...at);
+}
+$('more').onclick=()=>magnify(factor*1.5);
+$('less').onclick=()=>magnify(factor/1.5);
+$('zoom').onclick=()=>magnify(zoomed?1:3);
+$('resetView').onclick=()=>{resetZoom();stop();wipe.value=500;move()};
+const pos=e=>{const r=area.getBoundingClientRect();return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+area.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||(!zoomed&&e.deltaY>0))return;
+ e.preventDefault();magnify(factor*Math.exp(-Math.sign(e.deltaY)*.15),pos(e))
+},{passive:false});
+wipe.ondblclick=resetZoom;
 wipe.oninput=()=>{stop();move()};
-wipe.onpointerdown=stop;
+function measure(){
+ const [a,b]=fingers.values();
+ if(!b)return {mid:a};
+ return {mid:a.map((v,i)=>(v+b[i])/2),span:Math.max(1,Math.hypot((a[0]-b[0])*area.clientWidth,(a[1]-b[1])*area.clientHeight))};
+}
+function divide(x){wipe.value=1000*bound(x,0,1);move()}
+wipe.onpointerdown=e=>{
+ if(e.button!==0)return;
+ e.preventDefault();stop();wipe.focus({preventScroll:true});wipe.setPointerCapture(e.pointerId);
+ const pt=pos(e);fingers.set(e.pointerId,pt);
+ gesture=measure();gesture.wipe=!zoomed||Math.abs(pt[0]-wipe.value/1000)*area.clientWidth<26;
+ if(fingers.size===1&&gesture.wipe)divide(pt[0]);
+};
+wipe.onpointermove=e=>{
+ const xy=pos(e);
+ if(fingers.has(e.pointerId)){
+  fingers.set(e.pointerId,xy);const now=measure();
+  if(now.span)magnify(factor*now.span/gesture.span,now.mid,gesture.mid);
+  else if(gesture.wipe)divide(xy[0]);
+  else magnify(factor,now.mid,gesture.mid);
+  gesture={...now,wipe:gesture.wipe};
+ }
+ focusAt(...xy);
+};
+wipe.onlostpointercapture=wipe.onpointercancel=wipe.onpointerup=e=>{
+ if(!fingers.delete(e.pointerId))return;
+ gesture=fingers.size?measure():null;
+};
+
 $('auto').onclick=()=>{
  if(sweep)return stop();
  $('auto').textContent='Ⅱ Pause';const start=performance.now();
@@ -69,12 +126,12 @@ $('truth').onclick=()=>{refMode=!refMode;swap()};
 function fit(){
  area.classList.toggle('fit',whole);
  $('fit').textContent=whole?'Fill frame':'Full image';
- area.classList.toggle('zoom',zoomed);
+ renderZoom();
  $('zoom').setAttribute('aria-pressed',zoomed);
  crop();
 }
-$('zoom').onclick=()=>{zoomed=!zoomed;fit()};
-$('fit').onclick=()=>{whole=!whole;fit()};
+
+$('fit').onclick=()=>{whole=!whole;resetZoom();fit()};
 function expand(){
  const open=screenBox.classList.toggle('large');
  document.body.classList.toggle('locked',open);
@@ -88,7 +145,7 @@ function expand(){
 $('expand').onclick=expand;
 function display(t,i){
  stop();active=t;const samples=group(t);slot=(i+samples.length)%samples.length;item=samples[slot];
- refMode=false;whole=item.height>item.width;zoomed=false;
+ refMode=false;whole=item.height>item.width;resetZoom();
  $('cleaned').src=item.assets.restored;swap();fit();wipe.value=475;move();focusAt(.5,.5);
  $('num').textContent='0'+(slot+1)+' / 05';
  $('origin').textContent=sets[t]+'   /   '+item.id+(t==='denoise_25'?'   ·   σ 25':'');
