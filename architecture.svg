@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 818" width="1320" height="818" role="img" aria-labelledby="t">
+<title id="t">AdaIR-5D decoder and adaptive frequency learning block</title>
+<defs>
+<style>text{font:16px 'Segoe UI',Arial,sans-serif;fill:#102939;text-anchor:middle} .h{font-size:24px;font-weight:700;text-anchor:start}.cap{font-size:13px;letter-spacing:2px;font-weight:700;fill:#346379;text-anchor:start}.note{font-size:14px;fill:#416276}.b{font-weight:700}.mint{fill:#09675e;font-weight:700}.edge{stroke:#567083;stroke-width:1.8;fill:none;marker-end:url(#a)}.skip{stroke-dasharray:5 4}.enc{fill:#e4effe;stroke:#8daed5}.dec{fill:#d9f3eb;stroke:#7bb9ad}.af{fill:#ffeed0;stroke:#d3a159}.blk{fill:#f1ebfd;stroke:#b09ed9}</style>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0 0 L10 5 0 10Z" fill="#567083"/></marker>
+<rect id="box" width="246" height="48" rx="8"/>
+</defs>
+<rect width="1320" height="818" fill="#fff"/>
+<path stroke="#dbe6eb" d="M718 30V780"/>
+<text class="cap" x="34" y="43">01   /   BACKBONE</text><text class="h" x="34" y="79">Three frequency-guided decoder stages</text>
+<text class="cap" x="754" y="43">02   /   INSIDE EACH AFLB</text><text class="h" x="754" y="79">From spectra to spatial features</text>
+<g class="edge"><path d="M155 157V185"/><path d="M155 233V334"/><path d="M155 382V483"/><path d="M155 531V590Q155 606 171 606H241"/><path d="M487 606H556V580"/><path d="M556 532V508"/><path d="M556 460V431"/><path d="M556 383V359"/><path d="M556 311V282"/><path d="M556 234V210"/><path d="M556 162V142"/></g>
+<g class="edge skip"><path d="M278 209H330V186H433"/><path d="M278 358H330V335H433"/><path d="M278 507H330V484H433"/><path d="M278 133H433"/></g>
+<use href="#box" x="32" y="109" class="enc"/><text x="155" y="139" class="b">RGB I → 3×3 conv</text>
+<use href="#box" x="32" y="185" class="enc"/><text x="155" y="215">48 ch · 4 TB · 1 head</text>
+<use href="#box" x="32" y="334" class="enc"/><text x="155" y="364">96 ch · 6 TB · 2 heads</text>
+<use href="#box" x="32" y="483" class="enc"/><text x="155" y="513">192 ch · 6 TB · 4 heads</text>
+<use href="#box" x="241" y="582" class="enc"/><text x="364" y="612" class="b">384 ch · 8 TB · 8 heads</text>
+<g class="note"><text x="86" y="289">Down ×2</text><text x="86" y="438">Down ×2</text><text x="86" y="574">Down ×2</text></g>
+<rect x="433" y="96" width="246" height="46" rx="8" class="dec"/><text x="556" y="115" class="b">Refine · 4 TB</text><text x="556" y="134" class="note">3×3 conv + I → restored RGB</text>
+<use href="#box" x="433" y="162" class="dec"/><text x="556" y="192">Concat · 96 ch · 4 TB</text>
+<use href="#box" x="433" y="234" class="af"/><text class="b" x="556" y="264">AFLB 3 · ½ → up ×2</text>
+<use href="#box" x="433" y="311" class="dec"/><text x="556" y="341">Concat · 1×1 to 96 · 6 TB</text>
+<use href="#box" x="433" y="383" class="af"/><text x="556" y="413" class="b">AFLB 2 · ¼ → up ×2</text>
+<use href="#box" x="433" y="460" class="dec"/><text x="556" y="490">Concat · 1×1 to 192 · 6 TB</text>
+<use href="#box" x="433" y="532" class="af"/><text x="556" y="562" class="b">AFLB 1 · ⅛ → up ×2</text>
+<text x="355" y="121" class="note">Residual I</text><text x="378" y="176" class="note">Skip</text><text x="378" y="325" class="note">Skip</text><text x="378" y="474" class="note">Skip</text>
+<rect x="32" y="658" width="647" height="127" rx="12" fill="#f2f7fa"/>
+<text x="355" y="686" class="b">TB · Transformer block</text>
+<text x="355" y="713">Pre-norm channel attention + residual → pre-norm gated FFN + residual</text>
+<text x="355" y="743" class="note">Down / up: 3×3 convolution followed by pixel unshuffle / shuffle.</text>
+<text x="355" y="767" class="note">Each gold block receives I and the current decoder features X.</text>
+<rect x="756" y="109" width="528" height="46" rx="8" class="enc"/><text x="1020" y="137" class="b">Bilinear resize I → 3×3 conv → projection P</text>
+<g class="edge"><path d="M888 155V192"/><path d="M1152 155V192"/><path d="M879 264V288H1158V316"/><path d="M1158 264V288H879V316"/><path d="M879 375V407"/><path d="M1158 375V407"/><path d="M879 455V507"/><path d="M1158 455V507"/><path d="M879 569V589H1020V611"/><path d="M1158 569V589H1020V611"/><path d="M1020 657V686"/><path d="M1020 734V754"/></g>
+<rect x="756" y="192" width="246" height="72" rx="8" class="af"/><text x="879" y="220" class="b">Centered FFT(P)</text><text x="879" y="245" class="note">Complex spectrum F</text>
+<rect x="1035" y="192" width="249" height="72" rx="8" class="af"/><text x="1159" y="215" class="b">GAP → 1×1 → GELU</text><text x="1159" y="235" class="note">1×1 → sigmoid → integer radii</text><text x="1159" y="253" class="note">Shared rectangular mask M</text>
+<rect x="756" y="316" width="246" height="59" rx="8" class="blk"/><rect x="1035" y="316" width="249" height="59" rx="8" class="blk"/>
+<text x="879" y="339" class="b">Low guide</text><text x="879" y="362">| IFFT (M ⊙ F) |</text><text x="1159" y="339" class="b">High guide</text><text x="1159" y="362">| IFFT ((1 − M) ⊙ F) |</text>
+<use href="#box" x="756" y="407" class="blk"/><use href="#box" x="1036" y="407" class="blk"/>
+<text x="879" y="437">Cross-attend to X → L</text><text x="1159" y="437">Cross-attend to X → H</text>
+<g class="edge skip"><path d="M929 455L1109 507"/><path d="M1109 455L929 507"/></g>
+<rect x="756" y="507" width="246" height="62" rx="8" class="dec"/><rect x="1035" y="507" width="249" height="62" rx="8" class="dec"/>
+<text x="879" y="530" class="mint">L × spatial gate(H)</text><text x="879" y="553" class="note">Channel max / mean → 7×7</text>
+<text x="1159" y="530" class="mint">H × channel gate(L)</text><text x="1159" y="553" class="note">Spatial max / mean → MLP</text>
+<rect x="756" y="611" width="528" height="46" rx="8" class="dec"/><text x="1020" y="640">Sum both branches → 1×1 projection A</text>
+<rect x="756" y="686" width="528" height="48" rx="8" class="blk"/><text x="1020" y="716">Cross-attention  Z = Attention(Q from X, K and V from A)</text>
+<text x="1020" y="776" class="b">Output = p₁ ⊙ Z + p₂ ⊙ X</text>
+</svg>

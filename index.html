@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdaIR — Adaptive All-in-One Image Restoration | ICLR 2025</title>
+<meta name="description" content="Explore AdaIR-5D across five image restoration tasks with paired examples, decoder traces, interactive Fourier analysis and independent experiments.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css">
+</head><body id="top">
+<a class="skip" href="#demo">Skip to interactive results</a>
+<header><div class="wrap">
+<a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
+<nav id="nav"><a href="#demo">Demo</a><a href="#method">Method</a><a href="#results">Results</a><a href="#lab">Frequency Lab</a><a href="#tests">Experiments</a><a href="#citation">Citation</a></nav>
+<a class="paper" href="https://arxiv.org/pdf/2403.14614" target="_blank" rel="noopener">Read paper ↗</a>
+<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation">☰</button>
+</div></header>
+<main>
+<div class="night">
+<div class="mast"><canvas id="waves" aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="kicker">ICLR 2025 <em></em> Independent reproduction</div>
+<h1>Ada<span>IR</span></h1>
+<h2>Adaptive All-in-One Image Restoration<br> via Frequency Mining and Modulation</h2>
+<div class="authors"><span>Yuning Cui<sup>1</sup></span> <span>Syed Waqas Zamir<sup>2</sup></span> <span>Salman Khan<sup>3,4</sup></span> <span>Alois Knoll<sup>1</sup></span> <span>Mubarak Shah<sup>5</sup></span> <span>Fahad Shahbaz Khan<sup>3,6</sup></span></div>
+<details class="aff"><summary>Author affiliations</summary>
+<p>¹ Technical University of Munich · ² Inception Institute of Artificial Intelligence · ³ Mohamed bin Zayed University of Artificial Intelligence · ⁴ Australian National University · ⁵ University of Central Florida · ⁶ Linköping University</p></details>
+<div class="links">
+<a href="https://arxiv.org/pdf/2403.14614" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 3H15L20 8V21H5Z M14 3V9H20M9 13H16M9 17H14"/></svg>Paper</a>
+<a href="https://github.com/c-yn/AdaIR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>Code</a>
+<a href="https://drive.google.com/drive/folders/1x2LN4kWkO3S65jJlH-1INUFiYt8KFzPH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2L22 7V17L12 22L2 17V7ZM12 22V12L2 7M12 12L22 7M7 4.5L17 9.5"/></svg>Weights</a>
+<a href="#citation"><svg viewBox="0 0 24 24"><path d="M4 15H10V8H4V15Q4 19 8 19M14 15H20V8H14V15Q14 19 18 19"/></svg>BibTeX</a>
+</div></div></div>
+<div class="wrap viewer" id="demo" aria-label="Interactive restoration comparison">
+<div id="tasks" role="group" aria-label="Restoration task"></div>
+<div id="screen">
+<div id="stageImg"><img id="cleaned" alt="AdaIR result" fetchpriority="high"><div id="inputClip"><img id="degraded" alt="Degraded image" fetchpriority="high"></div><div id="bar"><b>‹ ›</b></div><input type="range" id="wipe" aria-label="Before and after divider" min="0" max="1000" value="475">
+<span class="tag left" id="leftTag">Input</span><span class="tag right">AdaIR-5D</span>
+<button class="expand" id="expand" aria-label="Expand comparison" title="Expand comparison"><svg viewBox="0 0 24 24"><path d="M4 10V4H10M14 4H20V10M20 14V20H14M4 14V20H10"/></svg></button></div>
+<div class="tools"><div class="row"><button id="prev" aria-label="Previous scene">←</button><span id="num"></span><button id="next" aria-label="Next scene">→</button></div>
+<div class="row"><button id="auto">▶ Sweep</button><button id="fit">Full image</button><button id="truth">Reference</button><button id="zoom">Inspect 3×</button></div></div>
+</div>
+<div class="film" id="film"></div>
+<div class="readouts"><div><small id="origin"></small><h3 id="subject"></h3></div><div id="quality" aria-live="polite"></div><button id="detailsToggle" aria-expanded="false" aria-controls="patches">Compare crops ＋</button></div>
+<div id="patches" hidden><p>Move across the large image to inspect the same 128 × 128 region in all three originals.</p><div class="crops"><figure><div></div><figcaption>Input</figcaption></figure><figure><div></div><figcaption>AdaIR-5D</figcaption></figure><figure><div></div><figcaption>Ground truth</figcaption></figure></div></div>
+<div class="under"><span>Drag the divider or use the arrow keys. Metrics cover the full evaluated image.</span><button id="follow">Inspect this scene in the lab ↗</button></div>
+</div></div>
+<section id="method"><div class="wrap">
+<small>01 &nbsp; / &nbsp; METHOD</small>
+<div class="abstract"><h2>One model for five kinds of damage.</h2>
+<div><p>A rainy street and a dim room call for different corrections. AdaIR takes a single RGB image without a task label. It uses the image’s frequency content to guide a Transformer as it reconstructs details at three scales.</p>
+<p>Each adaptive frequency learning block (AFLB) splits a projection of the original input into low and high bands. The two branches exchange spatial and channel information before feeding it back into the decoder.</p></div></div>
+<div class="explain">
+<div id="methodSteps" class="buttons"></div>
+<div class="schematic"><canvas id="network" aria-label="Animated AdaIR data flow"></canvas></div>
+<div class="row"><div id="stepText" aria-live="polite"></div><button id="playSteps">▶ Play steps</button></div>
+</div>
+<details class="arch"><summary>Explore the full architecture</summary>
+<a href="architecture.svg" target="_blank"><img class="diagram" loading="lazy" src="architecture.svg" alt="Encoder, decoder and adaptive frequency learning block"></a>
+<div class="row"><a href="architecture.svg" target="_blank">Open SVG ↗</a><a href="architecture.drawio" download>Editable diagram ↓</a></div></details>
+</div></section>
+<section id="results"><div class="wrap">
+<small>02 &nbsp; / &nbsp; INDEPENDENT EVALUATION</small>
+<h2>Restoration across 293 test pairs</h2>
+<p>We ran the authors’ five-task checkpoint on one RTX 5050 Laptop GPU. Compare the degraded inputs with the restored outputs below. The five scenes in each demo are a curated subset.</p>
+<div class="row"><div class="buttons" id="tableMode"></div><a href="per-image.csv" download>Per-image data ↓</a></div>
+<div class="scroll"><table id="bench"><thead></thead><tbody></tbody></table></div>
+<p class="fine">Select a task to open the demo. We used all of LOL-v1, BSD68 (σ = 25) and Rain100L, plus evenly spaced samples from SOTS-Outdoor (100 of 500) and GoPro (10 of 1,111).</p>
+<details><summary>Evaluation protocol and limitations</summary>
+<p>We center-cropped each image to multiples of 16, used FP32 with a batch size of one, and calculated image-wise RGB PSNR and SSIM on rounded 8-bit results. Timing covers synchronized GPU forward passes only. Peak allocation is measured by PyTorch. Different resolutions make runtime comparisons task-specific.</p>
+<p>The single-image viewer uses saved predictions. All reported scores are our measurements and may differ from the paper. For each image we use the corresponding clean target, including for the synthetic noise experiments.</p><a href="evaluation.csv" download>Evaluation summary ↓</a></details>
+</div></section>
+<section id="lab"><div class="wrap"><small>03 &nbsp; / &nbsp; FREQUENCY LAB</small>
+<h2>What does the mask keep?</h2>
+<p>Compare real decoder traces across 50 recorded conditions. Start with the same city view at three resolutions, then change the task or inspect a different scene.</p>
+<div class="hero"><div class="intro">
+<div class="choices"><label>Experiment<select id="task"></select></label><label>Scene<select id="scene"></select></label></div>
+<div class="row"><b id="param"></b><div class="buttons" id="levels"></div></div>
+<div id="score"></div></div>
+<div><div class="compare"><img id="output" loading="lazy" alt="AdaIR restoration"><img id="input" loading="lazy" alt="Input"><div id="line"></div><input type="range" min="0" max="100" value="46" id="split" aria-label="Compare input with AdaIR"><span id="before">Input</span><span>AdaIR</span></div>
+<div class="row caption"><span id="sample"></span><button id="ref">Compare with reference</button></div></div>
+</div>
+</section><section id="traces"><div class="wrap">
+<small>MODEL TRACES</small>
+<div class="row"><h2>Inside the decoder</h2><div class="buttons" id="stage"></div></div>
+<div class="row"><p id="dims"></p><div class="buttons" id="traceLevels"></div></div>
+<div class="grid four">
+<figure><img id="spectrum" alt="Channel mean FFT magnitude"><figcaption>01 &nbsp; Shifted spectrum</figcaption></figure>
+<figure><canvas width="256" height="256" id="mask"></canvas><figcaption>02 &nbsp; Mask · center 16 × 16</figcaption></figure>
+<figure><img id="low" alt="Mean low frequency guide"><figcaption>03 &nbsp; Low guide</figcaption></figure>
+<figure><img id="high" alt="Mean high frequency guide"><figcaption>04 &nbsp; High guide</figcaption></figure>
+</div>
+<div class="grid four stats" id="stats"></div>
+<p class="callout" id="reading"></p>
+<p id="probe"></p>
+<div class="buttons"><button id="pair">Same vase · change degradation</button><button id="size">Inspect the resolution probe</button></div>
+<br>
+<details><summary>How to read these features</summary>
+<p>Each block resizes the original RGB image and projects it into C channels. Global pooling and a small network produce two sigmoid factors. The released code uses vertical radius floor(floor(H / 128) × α) and horizontal radius floor(floor(W / 128) × β). The centered rectangle has half-open bounds and is shared by all channels.</p>
+<p>White cells mark the actual low band. The low-energy fraction sums |F|² inside the mask across all channels and divides by total spectral energy. The spectrum uses log-compressed mean magnitude. Guides are channel means of |IFFT|, independently scaled for display, before cross-attention. Their magnitudes cannot be added to recover the original signed features.</p>
+<p>We also recorded the low-guide cross-attention for four inputs (BSD68 227092, Rain100L 050, LOL 669 and SOTS 0073). All 12 low guides were zero. A zero query produced uniform attention weights, yet the value stream still carried decoder information. Output RMS ranged from 0.051 to 2.520.</p>
+<a id="native">Open full binary mask ↗</a> · <a href="attention.csv">Attention measurements ↓</a></details>
+</div></section>
+<section id="fft" class="dark"><div class="wrap">
+<small>FREQUENCY LAB &nbsp; / &nbsp; 02</small>
+<h2>Separate structure from detail</h2>
+<p>Use the current input’s central grayscale crop. This browser FFT uses a symmetric, adjustable rectangle. It does not change AdaIR or run a new model prediction.</p>
+<div class="row fftSource"><label>Input for this experiment<select id="fftScene"></select></label><a href="#lab">View model trace ↑</a></div><div class="grid four">
+<figure><canvas id="gray"></canvas><figcaption>Grayscale · 256 × 256</figcaption></figure>
+<figure><canvas id="mag"></canvas><figcaption>FFT · retained in mint</figcaption></figure>
+<figure><canvas id="lf"></canvas><figcaption>Low pass · intensity</figcaption></figure>
+<figure><canvas id="hf"></canvas><figcaption>High pass · signed, 3× gain</figcaption></figure>
+</div>
+<div class="controls"><label>Horizontal radius <output id="rxv"></output><input type="range" id="rx" min="0" max="128" value="16"></label>
+<label>Vertical radius <output id="ryv"></output><input type="range" id="ry" min="0" max="128" value="16"></label>
+<div class="buttons" id="presets"></div></div>
+<div class="row"><strong id="energy"></strong><span id="err"></span></div>
+<p class="fine">Radii are measured in frequency bins. Zero on both axes keeps only the mean. Mid-gray in the high pass represents zero. The reconstruction check uses unclipped signed values.</p>
+</div></section>
+<section id="tests"><div class="wrap"><small>ROBUSTNESS STUDY</small>
+<h2>How much noise can AdaIR remove?</h2>
+<p>One fixed Gaussian draw per BSD68 image, scaled to seven strengths. Each point is a mean over the same 68 images. Select a noise level to compare the same photograph below. The curve shows dataset means.</p>
+<div class="row"><div class="buttons" id="metric"></div><div class="legend">● AdaIR &nbsp; <span>● Input</span></div></div>
+<svg id="chart" viewBox="0 0 800 280" aria-label="Mean quality by noise strength"></svg>
+<div id="chartLevels" class="buttons"></div><p id="chartText"></p>
+<div class="row"><label>BSD68 example<select id="noisyScene"></select></label><button id="inspectNoise">Inspect this input in the lab ↗</button></div>
+<div class="triplet" id="noisePreview"></div>
+<h3>When degradations overlap</h3>
+<p>We added Gaussian noise to the same rainy, hazy and low-light inputs. Δ compares the restored output against the model’s output without extra noise. Select a row to see an example.</p>
+<div class="buttons" id="examples"></div>
+<div class="triplet" id="stress"></div>
+<p class="fine" id="stressCaption"></p>
+<div class="scroll"><table><thead><tr><th>Test set</th><th>n</th><th>Added σ</th><th>Output PSNR (dB)</th><th>Output SSIM</th><th>Δ dB</th></tr></thead><tbody id="mixed"></tbody></table></div>
+<p class="callout" id="finding"></p><a href="summary.csv" download>Download aggregate scores ↓</a>
+<p class="fine">RGB metrics on saved 8-bit outputs. SOTS-Outdoor uses 100 evenly spaced samples. BSD68, Rain100L and LOL-v1 use their full test sets. σ = 0 on BSD68 is a clean-input control, so the input PSNR is infinite and omitted.</p>
+</div></section>
+
+<section id="limits"><div class="wrap"><small>LIMITATIONS</small>
+<h2>Where restoration falls short</h2><p>Both metrics improved on 289 of 293 images. Here are the four exceptions. Look at the missing grid lines behind the subject and the darker buildings in the hazy scenes.</p>
+<div class="buttons" id="failureTabs"></div><div class="triplet" id="failure"></div><p class="fine" id="failureText"></p></div></section>
+<section id="citation"><div class="wrap"><div class="row"><h2>Cite the original paper</h2><button id="copy">Copy BibTeX</button></div>
+<pre id="bib">@inproceedings{cui2025adair,
+  title = {Ada{IR}: Adaptive All-in-One Image Restoration via Frequency Mining and Modulation},
+  author = {Yuning Cui and Syed Waqas Zamir and Salman Khan and Alois Knoll and Mubarak Shah and Fahad Shahbaz Khan},
+  booktitle = {The Thirteenth International Conference on Learning Representations},
+  year = {2025}
+}</pre>
+<p class="fine">This is an independent course reproduction of the ICLR 2025 paper by Cui et al. The original authors provided the model and weights. The interactive analyses, diagrams and evaluation on this page were prepared for the course project.</p>
+<details><summary>Data, credits and resources</summary>
+<p>Evaluation images come from BSD68 (color), Rain100L, RESIDE SOTS-Outdoor, GoPro and LOL-v1. See the <a href="https://github.com/c-yn/AdaIR/blob/main/INSTALL.md">authors’ data guide</a> for dataset sources. Visual references for the presentation include <a href="https://rover-xingyu.github.io/LoopViM/">LoopViM</a>, <a href="https://cat-4d.github.io/">CAT4D</a> and <a href="https://kaist-viclab.github.io/AVSR-Diff/">AVSR-Diff</a>.</p>
+<div class="buttons"><a href="masks.csv" download>3,042 mask records ↓</a><a href="conditions.csv" download>Experiment scores ↓</a><a href="https://arxiv.org/abs/2403.14614">arXiv ↗</a></div></details>
+</div></section></main><footer class="wrap row">AdaIR · ICLR 2025 reproduction<a href="#top">Back to top ↑</a></footer>
+<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="visuals.js"></script></body></html>
