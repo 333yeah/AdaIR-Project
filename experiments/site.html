@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdaIR — Adaptive All-in-One Image Restoration | ICLR 2025</title>
+<meta name="description" content="Explore AdaIR-5D across five image restoration tasks with paired examples, decoder traces, interactive Fourier analysis and independent experiments.">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css">
+</head><body id="top">
+<a class="skip" href="#demo">Skip to interactive results</a>
+<header><div class="wrap">
+<a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
+<nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#paired">Paired scenes</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
+<a class="paper" href="#filmTour">▶ Watch film</a>
+<button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation">☰</button>
+</div></header>
+<main>
+<div class="night">
+<div class="mast"><canvas id="waves" aria-hidden="true"></canvas>
+<div class="wrap">
+<div class="kicker">ICLR 2025 <em></em> Independent reproduction</div>
+<div class="lockup"><h1>Ada<span>IR</span></h1>
+<h2>Adaptive All-in-One Image Restoration<br> via Frequency Mining and Modulation</h2></div>
+<p class="pitch">One model restores five kinds of image degradation without a task label.</p>
+<details class="aff"><summary>Paper authors &amp; affiliations</summary>
+<div class="authors"><span>Yuning Cui<sup>1</sup></span> <span>Syed Waqas Zamir<sup>2</sup></span> <span>Salman Khan<sup>3,4</sup></span> <span>Alois Knoll<sup>1</sup></span> <span>Mubarak Shah<sup>5</sup></span> <span>Fahad Shahbaz Khan<sup>3,6</sup></span></div>
+<p>¹ Technical University of Munich · ² Inception Institute of Artificial Intelligence · ³ Mohamed bin Zayed University of Artificial Intelligence · ⁴ Australian National University · ⁵ University of Central Florida · ⁶ Linköping University</p></details>
+<div class="links">
+<a href="https://arxiv.org/pdf/2403.14614" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 3H15L20 8V21H5Z M14 3V9H20M9 13H16M9 17H14"/></svg>Paper</a>
+<a href="https://github.com/c-yn/AdaIR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>Code</a>
+<a href="https://drive.google.com/drive/folders/1x2LN4kWkO3S65jJlH-1INUFiYt8KFzPH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2L22 7V17L12 22L2 17V7ZM12 22V12L2 7M12 12L22 7M7 4.5L17 9.5"/></svg>Weights</a>
+<a href="#citation"><svg viewBox="0 0 24 24"><path d="M4 15H10V8H4V15Q4 19 8 19M14 15H20V8H14V15Q14 19 18 19"/></svg>BibTeX</a>
+</div></div></div>
+<div class="wrap viewer" id="demo" aria-label="Interactive restoration comparison">
+<div id="tasks" role="group" aria-label="Restoration task"></div>
+<div id="screen">
+<div id="stageImg"><img id="cleaned" alt="AdaIR result" fetchpriority="high"><div id="inputClip"><img id="degraded" alt="Degraded image" fetchpriority="high"></div><div id="bar"><b>‹ ›</b></div><input type="range" id="wipe" aria-label="Before and after divider" min="0" max="1000" value="475">
+<span class="tag left" id="leftTag">Input</span><span class="tag right">AdaIR-5D</span>
+<button class="expand" id="expand" aria-label="Expand comparison" title="Expand comparison"><svg viewBox="0 0 24 24"><path d="M4 10V4H10M14 4H20V10M20 14V20H14M4 14V20H10"/></svg></button></div>
+<div class="tools"><div class="row"><button id="prev" aria-label="Previous scene">←</button><span id="num"></span><button id="next" aria-label="Next scene">→</button></div>
+<div class="row"><button id="auto">▶ Sweep</button><button id="fit">Full image</button><button id="truth">Reference</button></div><div class="row"><button id="less" aria-label="Zoom out">−</button><button id="zoom" title="Toggle 3× zoom">1.0×</button><button id="more" aria-label="Zoom in">+</button><button id="resetView">Reset</button></div></div>
+</div>
+<div class="film" id="film"></div>
+<div class="readouts"><div><small id="origin"></small><h3 id="subject"></h3></div><div id="quality" aria-live="polite"></div><button id="detailsToggle" aria-expanded="false" aria-controls="patches">Compare crops ＋</button></div>
+<div id="patches" hidden><p>Move across the large image to inspect the same 128 × 128 region in all three originals.</p><div class="crops"><figure><div></div><figcaption>Input</figcaption></figure><figure><div></div><figcaption>AdaIR-5D</figcaption></figure><figure><div></div><figcaption>Ground truth</figcaption></figure></div></div>
+<div class="under"><span>Drag the divider. Scroll or pinch to zoom, then drag to pan. Double-click to reset. Scores cover the full image.</span><button id="follow">Inspect this scene in the lab ↗</button></div>
+</div></div>
+<section id="filmTour"><div class="wrap">
+<div class="filmTitle"><small>Project film &nbsp; / &nbsp; 01:00</small><a href="adair.mp4" download>Download MP4 ↓</a></div>
+<h2>Five restorations in one minute</h2>
+<div class="cinema">
+<video id="reel" controls playsinline preload="none" poster="film-cover.jpg" aria-label="AdaIR results and experiments, silent with English text" aria-describedby="filmNote" src="adair.mp4"><a href="adair.mp4">Open the video</a></video>
+<div id="chapters" aria-label="Jump to a chapter"></div>
+</div>
+<p class="fine" id="filmNote">Silent film with English captions. Wipes compare saved predictions with degraded inputs. Some views are cropped for framing. Scores use the full evaluated frames.</p>
+<details><summary>Read the film summary</summary><p>The same AdaIR-5D checkpoint removes haze, brightens a dark room, suppresses rain and noise, and reduces motion blur. On a shared vase photograph, the rain residual has directional bands while the noise residual is diffuse. In the 512 px city crop, just four frequency bins hold 88.71% of the projected energy. The high branch weights locations and the low branch weights channels. On LOL-v1, adding noise reduces mean restored PSNR from 23.00 to 7.74 dB. The main evaluation covers 293 pairs, including two sampled datasets.</p></details>
+</div></section>
+<section id="overview"><div class="wrap">
+<small>Independent experiments</small>
+<h2>What we found</h2>
+<div class="numbers"><a href="#demo"><strong>5</strong>Restoration tasks</a><a href="#results"><strong>293</strong>Test pairs</a><a href="#lab"><strong>1,014</strong>Recorded runs</a><a href="masks.csv" download><strong>3,042</strong>Decoder masks ↓</a></div>
+<div class="stories">
+<a href="#results"><img src="trace/denoise_25-210088-25/output.png" alt="" loading="lazy"><small>Reproduction ↗</small><strong>Within 0.02 dB on three full test sets</strong><span>Compare our measurements with Table 5.</span></a>
+<a href="#lab"><img loading="lazy" src="trace/scale-0073_0.8_0.16-512/3/spectrum.png" alt=""><small>Model analysis ↗</small><strong>Four bins hold 88.71% of the energy</strong><span>See what changes when we resize the same city view.</span></a>
+<a href="#overlap" id="storyDark"><img loading="lazy" src="trace/enhance-669-0/output.png" alt=""><small>Mixed degradations ↗</small><strong>Added noise costs 15.26 dB in low light</strong><span>Inspect the bowling lanes before and after adding noise.</span></a>
+</div></div></section>
+<section id="method"><div class="wrap">
+<small>01 &nbsp; / &nbsp; METHOD</small>
+<div class="abstract"><h2>One model for five kinds of damage.</h2>
+<div><p>A rainy street and a dim room call for different corrections. AdaIR takes a single RGB image without a task label. It uses the image’s frequency content to guide a Transformer as it reconstructs details at three scales.</p>
+<p>Each adaptive frequency learning block (AFLB) splits a projection of the original input into low and high bands. The two branches exchange spatial and channel information before feeding it back into the decoder.</p></div></div>
+<div class="studio">
+<div class="row"><div><small>RECORDED WALKTHROUGH &nbsp; / &nbsp; AFLB 3</small><h3>Follow the signal</h3></div><select id="walkScene" aria-label="Recorded scene"></select></div>
+<div class="row"><div id="methodSteps" class="buttons"></div><button id="playSteps">▶ Play steps</button></div>
+<div id="frames"></div>
+<div id="timeline"></div>
+<p id="stepText" aria-live="polite"></p>
+<div class="row"><a id="toTrace" href="#explorer">Inspect this recording ↓</a><button id="stepNext">Next step →</button></div>
+</div>
+<details><summary>How the walkthrough was recorded</summary><p>We replayed six inputs through AdaIR-5D and recorded block 3 with forward hooks. Every saved RGB prediction matched the original 8-bit result pixel for pixel. We checked the fusion by recomputing the projection of the two gated branches. The sequence animates saved tensors. The browser does not run the network.</p>
+<p>Guides are channel means of inverse-transform magnitudes. Attention and fusion maps show mean absolute activation, scaled independently for visibility. Compare patterns rather than brightness. Spatial weights and channel bars use the same fixed 0–1 scale. The enlarged mask only shows the central 16 × 16 bins.</p></details>
+<details class="arch"><summary>Explore the full architecture</summary>
+<a href="architecture.svg" target="_blank"><img class="diagram" loading="lazy" src="architecture.svg" alt="Encoder, decoder and adaptive frequency learning block"></a>
+<div class="row"><a href="architecture.svg" target="_blank">Open SVG ↗</a><a href="architecture.drawio" download>Editable diagram ↓</a></div></details>
+</div></section>
+<section id="results"><div class="wrap">
+<small>02 &nbsp; / &nbsp; INDEPENDENT EVALUATION</small>
+<h2>How close are we to the paper?</h2>
+<p>On the three full test sets, our mean PSNR is within <strong>0.02 dB</strong> of the published values at the precision shown. The last two rows use subsets, so their differences also reflect which images we tested.</p>
+<div class="row"><a href="https://arxiv.org/pdf/2403.14614#page=12" target="_blank" rel="noopener">Cui et al. · Table 5 ↗</a><div class="buttons" id="compareMode"></div></div>
+<div id="replica" aria-live="polite"></div>
+<p class="fine" id="compareNote"></p>
+<h3>What changed across 293 pairs?</h3>
+<p>We ran the authors’ five-task checkpoint on one RTX 5050 Laptop GPU. Compare the degraded inputs with the restored outputs below. The five scenes in each demo are a curated subset.</p>
+<div class="row"><div class="buttons" id="tableMode"></div><a href="per-image.csv" download>Per-image data ↓</a></div>
+<div class="scroll"><table id="bench"><thead></thead><tbody></tbody></table></div>
+<p class="fine">Select a task to open the demo. We used all of LOL-v1, BSD68 (σ = 25) and Rain100L, plus evenly spaced samples from SOTS-Outdoor (100 of 500) and GoPro (10 of 1,111).</p>
+<details><summary>Evaluation protocol and limitations</summary>
+<p>We center-cropped each image to multiples of 16, used FP32 with a batch size of one, and calculated image-wise RGB PSNR and SSIM on rounded 8-bit results. Timing covers synchronized GPU forward passes only. Peak allocation is measured by PyTorch. Different resolutions make runtime comparisons task-specific.</p>
+<p>The viewer uses saved predictions. Only the Paper column comes from Table 5. Noise draws, preprocessing and evaluation code can affect agreement. For each image we use the corresponding clean target, including for the synthetic noise experiments.</p><a href="evaluation.csv" download>Evaluation summary ↓</a></details>
+</div></section>
+<section id="paired"><div class="wrap">
+<small>Paired experiment &nbsp; / &nbsp; BSD68 × Rain100L</small>
+<h2>One photograph, two degradations</h2>
+<p>We found 24 distinct clean images shared by both test sets. Compare Gaussian noise (σ = 25) and synthetic rain on exactly the same pixels. Both sets of results use the same AdaIR-5D weights.</p>
+<div class="row"><div class="row"><button id="pairPrev" aria-label="Previous matched scene">←</button><select id="matchScene" aria-label="Matched scene"></select><button id="pairNext" aria-label="Next matched scene">→</button></div><div class="buttons" id="pairMode"></div></div>
+<div id="matchGrid"></div>
+<div id="matchDivider"><label>Reveal degraded inputs <input id="pairedWipe" type="range" min="0" max="100" value="48"></label></div>
+<p class="fine" id="pairNote"></p>
+<div class="row"><div class="buttons" id="pairWalk"></div><a href="study/pairs.csv" download>Download all 24 pairs ↓</a></div>
+<details open><summary>Across all matched images</summary>
+<div class="scroll"><table><thead><tr><th>Degradation</th><th>Input PSNR</th><th>Output PSNR</th><th>Input SSIM</th><th>Output SSIM</th></tr></thead><tbody id="matchedScores"></tbody></table></div>
+<p class="fine">We compared the clean RGB arrays after cropping and removed one duplicate, keeping rain-003 over rain-004. Scores are image-wise means over 24 unique targets. PSNR is in dB. Rain and noise have different starting severities, so these scores do not rank task difficulty.</p></details>
+</div></section>
+<section id="lab"><div class="wrap"><small>03 &nbsp; / &nbsp; FREQUENCY LAB</small>
+<h2>When does the mask become empty?</h2>
+<div class="maskSummary"><div><p>Across 1,014 runs, the first two decoder blocks always produced empty low-frequency masks. Only 48 runs retained any low frequencies in the third block.</p>
+<p class="fine">Each run records three blocks. Runs include repeated scenes under different conditions. An empty mask can still yield a nonzero attention output. <a href="#traces">Inspect the decoder ↓</a></p></div>
+<div id="maskCounts"><small>Nonempty masks per block</small><!--MASK_COUNTS--></div></div>
+<h3>Same view, different resolution</h3>
+<p>We resized a fixed crop of the glass towers. In block 3, the learned factors barely moved. Rounding the radii down to whole bins changed the central mask from empty to 2 × 2. Select a size to inspect the recorded features.</p>
+<div id="scaleStrip"></div>
+<p class="fine">White squares show retained bins in the central 16 × 16 region. Energy is measured across all projected channels. Resized crops are separate from the full-image benchmark.</p>
+<div id="denseProbe">
+<div class="row"><small>Follow-up &nbsp; / &nbsp; Two scenes, nine sizes</small><a href="resolution.csv" download>All 54 mask records ↓</a></div>
+<h3>Where does the first jump occur?</h3>
+<p>Both scenes first retain four bins at 512 px in this sweep. The tower crop holds more energy in those bins than the bowling alley. The threshold depends on the feature size and learned factors.</p>
+<div id="sweepPlot"></div>
+<label for="sweepIndex">Input side length <output id="sweepLabel"></output></label>
+<input id="sweepIndex" type="range" min="0" max="8" value="4" step="1">
+<div id="sweepValues" aria-live="polite"></div>
+<p class="fine">Block 3 low-frequency energy. Lines connect sampled sizes only. These 18 follow-up runs include six repeat checks and are separate from the 1,014-run analysis above.</p>
+</div>
+<h3 id="explorer">Explore 50 recorded conditions</h3>
+<p id="sourceNote"></p>
+<div class="hero"><div class="intro">
+<!--EXPERIMENTS-->
+<section id="limits"><div class="wrap"><small>LIMITATIONS</small>
+<h2>Where restoration falls short</h2><p>Both metrics improved on 289 of 293 images. Here are the four exceptions. Look at the missing grid lines behind the subject and the darker buildings in the hazy scenes.</p>
+<div class="buttons" id="failureTabs"></div><div class="triplet" id="failure"></div><p class="fine" id="failureText"></p></div></section>
+<section id="citation"><div class="wrap"><div class="row"><h2>Cite the original paper</h2><button id="copy">Copy BibTeX</button></div>
+<pre id="bib">@inproceedings{cui2025adair,
+  title = {Ada{IR}: Adaptive All-in-One Image Restoration via Frequency Mining and Modulation},
+  author = {Yuning Cui and Syed Waqas Zamir and Salman Khan and Alois Knoll and Mubarak Shah and Fahad Shahbaz Khan},
+  booktitle = {The Thirteenth International Conference on Learning Representations},
+  year = {2025}
+}</pre>
+<p class="fine">This is an independent course reproduction of the ICLR 2025 paper by Cui et al. The original authors provided the model and weights. The interactive analyses, diagrams and evaluation on this page were prepared for the course project.</p>
+<details><summary>Data, credits and resources</summary>
+<p>Evaluation images come from BSD68 (color), Rain100L, RESIDE SOTS-Outdoor, GoPro and LOL-v1. See the <a href="https://github.com/c-yn/AdaIR/blob/main/INSTALL.md">authors’ data guide</a> for dataset sources. Visual references for the presentation include <a href="https://rover-xingyu.github.io/LoopViM/">LoopViM</a>, <a href="https://cat-4d.github.io/">CAT4D</a> and <a href="https://kaist-viclab.github.io/AVSR-Diff/">AVSR-Diff</a>.</p>
+<div class="buttons"><a href="masks.csv" download>3,042 mask records ↓</a><a href="conditions.csv" download>Experiment scores ↓</a><a href="https://arxiv.org/abs/2403.14614">arXiv ↗</a></div></details>
+</div></section></main><footer class="wrap row">AdaIR · ICLR 2025 reproduction<a href="#top">Back to top ↑</a></footer>
+<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script></body></html>

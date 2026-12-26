@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AdaIR-5D | Sample review</title>
+<style>
+*{box-sizing:border-box}body{margin:4vw auto;background:#0a141f;color:#eaf2f6;width:min(94%,1060px);font:16px/1.5 system-ui}header,nav,footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}h1{font-size:clamp(28px,4vw,46px);margin:0;letter-spacing:-.04em}small,b{color:#88e3d0}button{font:inherit;border:1px solid #364758;background:#162533;color:inherit;border-radius:7px;padding:8px 13px;cursor:pointer}button[aria-pressed=true]{background:#98e6d8;color:#0a141f}nav{margin:20px 0;justify-content:start}figure{position:relative;margin:0 auto;max-width:100%;overflow:hidden}figure img{display:block;width:100%;height:100%}#before,#divider,#range{position:absolute;inset:0}#range{width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}#divider{border-left:2px solid white;pointer-events:none}figure:focus-within{outline:2px solid #98e6d8}section{display:flex;overflow-x:auto;gap:10px;margin:18px 0}section img{width:110px;height:68px;object-fit:cover}footer{margin:12px 0}p{color:#adbece}span{position:absolute;top:8px;background:#071321cc;padding:4px 10px;border-radius:4px;pointer-events:none}
+#divider:after{content:"↔";position:absolute;top:50%;left:0;transform:translate(-50%,-50%);padding:4px 9px;border-radius:20px;background:white;color:#102232;font-weight:700}
+#detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+canvas{display:block;width:100%;margin-top:6px}
+</style>
+<header><h1>AdaIR-5D</h1><small>REPRODUCTION / SELECTED TEST IMAGES</small></header>
+<nav></nav><section></section>
+<figure><img id="after" alt="AdaIR output"><img id="before" alt="Comparison"><div id="divider"></div><input type="range" id="range" aria-label="Comparison split" value="50"><span style="left:8px" id="left"></span><span style="right:8px">AdaIR</span></figure>
+<footer><b id="score"></b><button id="match" hidden></button><button id="toggle"></button></footer>
+<p id="info"></p><p>Drag the divider or use the arrow keys. Move over the image to inspect the same 128 × 128 pixel crop below.</p>
+<div id="detail"><div>Input<canvas width="128" height="128"></canvas></div><div>AdaIR<canvas width="128" height="128"></canvas></div><div>Reference<canvas width="128" height="128"></canvas></div></div>
+<p>PSNR and SSIM compare the input and output against the same clean reference. These curated examples do not represent dataset averages.</p>
+<script>
+const data=SAMPLE_DATA, $=x=>document.querySelector(x);
+const pairs={'227092':'rain-050','210088':'rain-033','rain-050':'227092','rain-033':'210088'};
+let ref=false,current;
+let sources=[],point=[.5,.5];
+function crop(){
+ const x=Math.max(0,Math.min(current.width-128,Math.round(current.width*point[0])-64));
+ const y=Math.max(0,Math.min(current.height-128,Math.round(current.height*point[1])-64));
+ document.querySelectorAll('canvas').forEach((c,i)=>{
+   const ctx=c.getContext('2d'),im=sources[i];
+   ctx.clearRect(0,0,128,128);
+   if(im?.naturalWidth)ctx.drawImage(im,x,y,128,128,0,0,128,128);
+ });
+}
+function loadDetail(){
+ point=[.5,.5];
+ sources=['input','restored','target'].map(k=>{const im=new Image();im.onload=crop;im.src=current.assets[k];return im});
+ crop();
+}
+$('figure').onpointermove=e=>{const b=e.currentTarget.getBoundingClientRect();point=[(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height];crop()};
+function split(){const v=$('#range').value;$('#before').style.clipPath='inset(0 '+(100-v)+'% 0 0)';$('#divider').style.left=v+'%'}
+function show(d){current=d;$('#before').src=ref?d.assets.target:d.assets.input;$('#after').src=d.assets.restored;$('#left').textContent=ref?'Reference':'Input';$('#toggle').textContent=ref?'Compare with input':'Compare with reference';
+$('figure').style.width=Math.min(1040,600*d.width/d.height)+'px';$('figure').style.aspectRatio=d.width+'/'+d.height;
+$('#score').textContent='PSNR '+d.input_psnr_db.toFixed(2)+' → '+d.restored_psnr_db.toFixed(2)+' dB    /    SSIM '+d.input_ssim.toFixed(4)+' → '+d.restored_ssim.toFixed(4);
+$('#info').textContent=d.id+'   ·   '+d.width+' × '+d.height+'   ·   FP32'+(d.task==='denoise_25'?'   ·   Gaussian noise σ = 25':'');
+const match=data.find(x=>x.id===pairs[d.id]);
+$('#match').hidden=!match;
+if(match){
+ $('#match').textContent='Same scene · '+(match.task==='derain'?'Rain':'Noise');
+ $('#match').onclick=()=>{task(match.label);show(match)};
+}
+document.querySelectorAll('button[data-id]').forEach(b=>b.ariaPressed=String(b.dataset.id===d.id));split();loadDetail()}
+function task(t){$('section').replaceChildren();document.querySelectorAll('nav button').forEach(b=>b.ariaPressed=String(b.textContent===t));let items=data.filter(d=>d.label===t);for(const d of items){let b=document.createElement('button');b.dataset.id=d.id;b.innerHTML='<img alt="'+d.id+'" src="'+d.assets.restored+'">';b.onclick=()=>show(d);$('section').append(b)}show(items[0])}
+for(const t of new Set(data.map(d=>d.label))){let b=document.createElement('button');b.textContent=t;b.onclick=()=>task(t);$('nav').append(b)}
+$('#toggle').onclick=()=>{ref=!ref;show(current)};$('#range').oninput=split;task(data[0].label)
+</script></html>

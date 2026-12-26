@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdaIR · Frequency Lab</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="wrap"><a class="brand" href="#top"><i></i>AdaIR <span>/ Frequency Lab</span></a>
+<nav><a href="#traces">Model</a><a href="#fft">FFT</a><a href="#tests">Results</a><a href="#method">Method</a></nav>
+<a class="paper" href="https://arxiv.org/abs/2403.14614">Paper ↗</a></div></header>
+<main id="top">
+<div class="wrap hero">
+<div class="intro"><small>INDEPENDENT REPRODUCTION &nbsp; / &nbsp; AdaIR-5D</small>
+<h1>What does the <br>mask keep<span>?</span></h1>
+<p>Explore the frequencies selected by three decoder blocks. Change the scene or the degradation, then inspect the actual tensors behind the restored image.</p>
+<div class="choices"><label>Experiment<select id="task"></select></label><label>Scene<select id="scene"></select></label></div>
+<div class="row"><b id="param"></b><div class="buttons" id="levels"></div></div>
+<div id="score"></div></div>
+<div><div class="compare"><img id="output" alt="AdaIR restoration"><img id="input" alt="Input"><div id="line"></div><input type="range" min="0" max="100" value="46" id="split" aria-label="Compare input with AdaIR"><span id="before">Input</span><span>AdaIR</span></div>
+<div class="row caption"><span id="sample"></span><button id="ref">Compare with reference</button></div></div>
+</div>
+<section id="traces"><div class="wrap">
+<small>01 &nbsp; / &nbsp; RECORDED MODEL FEATURES</small>
+<div class="row"><h2>Inside the decoder</h2><div class="buttons" id="stage"></div></div>
+<div class="row"><p id="dims"></p><div class="buttons" id="traceLevels"></div></div>
+<div class="grid four">
+<figure><img id="spectrum" alt="Channel mean FFT magnitude"><figcaption>01 &nbsp; Shifted spectrum</figcaption></figure>
+<figure><canvas width="256" height="256" id="mask"></canvas><figcaption>02 &nbsp; Mask · center 16 × 16</figcaption></figure>
+<figure><img id="low" alt="Mean low frequency guide"><figcaption>03 &nbsp; Low guide</figcaption></figure>
+<figure><img id="high" alt="Mean high frequency guide"><figcaption>04 &nbsp; High guide</figcaption></figure>
+</div>
+<div class="grid four stats" id="stats"></div>
+<p class="callout" id="reading"></p>
+<p id="probe"></p>
+<div class="buttons"><button id="pair">Same vase · change degradation</button><button id="size">Inspect the resolution probe</button></div>
+<br>
+<details><summary>How to read these features</summary>
+<p>Each block resizes the original RGB image and projects it into C channels. Global pooling and a small network produce two sigmoid factors. The released code uses vertical radius floor(floor(H / 128) × α) and horizontal radius floor(floor(W / 128) × β). The centered rectangle has half-open bounds and is shared by all channels.</p>
+<p>White cells mark the actual low band. The low-energy fraction sums |F|² inside the mask across all channels and divides by total spectral energy. The spectrum uses log-compressed mean magnitude. Guides are channel means of |IFFT|, independently scaled for display, before cross-attention. Their magnitudes cannot be added to recover the original signed features.</p>
+<p>We also recorded the low-guide cross-attention for four inputs (BSD68 227092, Rain100L 050, LOL 669 and SOTS 0073). All 12 low guides were zero. A zero query produced uniform attention weights, yet the value stream still carried decoder information. Output RMS ranged from 0.051 to 2.520.</p>
+<a id="native">Open full binary mask ↗</a> · <a href="attention.csv">Attention measurements ↓</a></details>
+</div></section>
+<section id="fft" class="dark"><div class="wrap">
+<small>02 &nbsp; / &nbsp; INTERACTIVE SIGNAL EXPERIMENT</small>
+<h2>Split a photograph into two bands</h2>
+<p>Use the current input’s central grayscale crop. This browser FFT uses a symmetric, adjustable rectangle. It does not change AdaIR or run a new model prediction.</p>
+<div class="grid four">
+<figure><canvas id="gray"></canvas><figcaption>Grayscale · 256 × 256</figcaption></figure>
+<figure><canvas id="mag"></canvas><figcaption>FFT · retained in mint</figcaption></figure>
+<figure><canvas id="lf"></canvas><figcaption>Low pass · intensity</figcaption></figure>
+<figure><canvas id="hf"></canvas><figcaption>High pass · signed, 3× gain</figcaption></figure>
+</div>
+<div class="controls"><label>Horizontal radius <output id="rxv"></output><input type="range" id="rx" min="0" max="128" value="16"></label>
+<label>Vertical radius <output id="ryv"></output><input type="range" id="ry" min="0" max="128" value="16"></label>
+<div class="buttons" id="presets"></div></div>
+<div class="row"><strong id="energy"></strong><span id="err"></span></div>
+<p class="fine">Radii are measured in frequency bins. Zero on both axes keeps only the mean. Mid-gray in the high pass represents zero. The reconstruction check uses unclipped signed values.</p>
+</div></section>
+<section id="tests"><div class="wrap"><small>03 &nbsp; / &nbsp; SUPPLEMENTARY EXPERIMENTS</small>
+<h2>How much noise can AdaIR remove?</h2>
+<p>One fixed Gaussian draw per BSD68 image, scaled to seven strengths. Each point is a mean over the same 68 images. Select a noise level to inspect the restored scene above.</p>
+<div class="row"><div class="buttons" id="metric"></div><div class="legend">● AdaIR &nbsp; <span>● Input</span></div></div>
+<svg id="chart" viewBox="0 0 800 280" aria-label="Mean quality by noise strength"></svg>
+<div id="chartLevels" class="buttons"></div><p id="chartText"></p>
+<h3>When degradations overlap</h3>
+<p>We added Gaussian noise to the same rainy, hazy and low-light inputs. Δ compares the restored output against the model’s output without extra noise. Select a row to see an example.</p>
+<div class="buttons" id="examples"></div>
+<div class="triplet" id="stress"></div>
+<p class="fine" id="stressCaption"></p>
+<div class="scroll"><table><thead><tr><th>Test set</th><th>n</th><th>Added σ</th><th>Output PSNR (dB)</th><th>Output SSIM</th><th>Δ dB</th></tr></thead><tbody id="mixed"></tbody></table></div>
+<p class="callout" id="finding"></p><a href="summary.csv" download>Download aggregate scores ↓</a>
+<p class="fine">RGB metrics on saved 8-bit outputs. SOTS-Outdoor uses 100 evenly spaced samples. The remaining plotted sets use all test images. σ = 0 on BSD68 is a clean-input control, so the input PSNR is infinite and omitted.</p>
+</div></section>
+<section id="method"><div class="wrap"><small>04 &nbsp; / &nbsp; METHOD</small><h2>Follow the two signals</h2>
+<p>The image supplies the frequency guides. Decoder features supply the keys and values. High-band features gate the low branch spatially, while low-band features gate high channels.</p>
+<a href="architecture.svg"><img class="diagram" src="architecture.svg" alt="AdaIR backbone with three adaptive frequency learning blocks and a detailed view of frequency mining and modulation"></a>
+<div class="row"><a href="architecture.svg">Full vector diagram ↗</a><a href="architecture.drawio" download>Editable draw.io source ↓</a></div>
+</div></section></main>
+<footer class="wrap">Course project · Independent analysis of Cui et al., AdaIR (ICLR 2025) &nbsp; <a href="https://github.com/c-yn/AdaIR">Original implementation ↗</a></footer>
+<script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script></body></html>

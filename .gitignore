@@ -1,0 +1,11 @@
+/.venv/
+/node_modules/
+/results/
+/datasets/
+/third_party/
+/checkpoints/
+__pycache__/
+*.pyc
+*.ckpt
+.env
+.env.*
