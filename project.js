@@ -118,7 +118,7 @@ $('next').onclick=()=>display(active,slot+1);
 $('follow').onclick=()=>{
  const match=cases.find(d=>d.id===item.id);
  layer=3;showTask(active,match?.id,active==='denoise_25'?25:0);
- $('lab').scrollIntoView();
+ $('explorer').scrollIntoView();
 };
 display(active,0);
 const fftChoices=cases.filter(d=>d.task==='scale'?d.size===768:d.task==='denoise_25'?d.sigma===25:d.sigma===0);
@@ -186,7 +186,7 @@ function noisePreview(){
   const text=['Input · σ '+chosen,'AdaIR-5D · '+fixed(c.db)+' dB','Ground truth'][j];
   return '<figure><img loading="lazy" alt="'+text+'" src="trace/'+c.scene+'/'+k+'.png"><figcaption>'+text+'</figcaption></figure>';
  }).join('');
- $('inspectNoise').onclick=()=>{showTask(c.task,c.id,chosen);$('lab').scrollIntoView()};
+ $('inspectNoise').onclick=()=>{showTask(c.task,c.id,chosen);$('explorer').scrollIntoView()};
 }
 $('noisyScene').onchange=noisePreview;
 $('chart').onclick=e=>{

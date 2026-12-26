@@ -118,10 +118,10 @@ $('scene').onchange=()=>showTask($('task').value,$('scene').value,levels(current
 for(const d of DATA.summary.filter(d=>['derain','dehaze','enhance'].includes(d.task))){
   const tr=$('mixed').insertRow();
   tr.innerHTML='<td><button>'+sets[d.task]+' ↗</button></td>'+[d.n,d.sigma,fixed(d.db),fixed(d.ssim,4),d.sigma?fixed(d.delta_vs_sigma0):'—'].map(x=>'<td>'+x+'</td>').join('');
-  tr.onclick=()=>{showTask(d.task,null,d.sigma);document.getElementById('lab').scrollIntoView()};
+  tr.onclick=()=>{showTask(d.task,null,d.sigma);document.getElementById('explorer').scrollIntoView()};
 }
-$('pair').onclick=()=>{if(current.id==='227092')showTask('derain','rain-050',0);else showTask('denoise_25','227092',25);document.getElementById('lab').scrollIntoView()};
-$('size').onclick=()=>{layer=3;showTask('scale','0073_0.8_0.16',768);document.getElementById('lab').scrollIntoView()};
+$('pair').onclick=()=>{if(current.id==='227092')showTask('derain','rain-050',0);else showTask('denoise_25','227092',25);document.getElementById('explorer').scrollIntoView()};
+$('size').onclick=()=>{layer=3;showTask('scale','0073_0.8_0.16',768);document.getElementById('explorer').scrollIntoView()};
 const drops=DATA.summary.filter(d=>d.sigma===25&&['enhance','dehaze','derain'].includes(d.task)).sort((a,b)=>a.delta_vs_sigma0-b.delta_vs_sigma0);
 function example(task){
   const ids={derain:'rain-078',enhance:'669',dehaze:'0073_0.8_0.16'};
