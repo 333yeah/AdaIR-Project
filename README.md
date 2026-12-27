@@ -16,17 +16,17 @@ This is an independent course reproduction of **Cui et al., ICLR 2025**. We used
 
 ## Results
 
-We evaluated 293 pairs on an NVIDIA GeForce RTX 5050 Laptop GPU in FP32, one image at a time. Scores are arithmetic means over saved 8-bit RGB predictions. The published values come from [Table 5](https://arxiv.org/pdf/2403.14614#page=12).
+We evaluated 1,794 pairs on an NVIDIA GeForce RTX 5050 Laptop GPU in FP32, one image at a time. Scores are arithmetic means over saved 8-bit RGB predictions. The published values come from [Table 5](https://arxiv.org/pdf/2403.14614#page=12).
 
 | Dataset | Evaluated | Paper PSNR (dB) | Our PSNR (dB) | Our SSIM |
 | --- | ---: | ---: | ---: | ---: |
 | LOL-v1 | 15 / 15 | 23.00 | 23.00 | 0.8441 |
 | BSD68, σ = 25 | 68 / 68 | 31.35 | 31.34 | 0.8887 |
 | Rain100L | 100 / 100 | 38.02 | 38.00 | 0.9806 |
-| SOTS-Outdoor | 100 / 500 | 30.53 | 30.30 | 0.9769 |
-| GoPro | 10 / 1,111 | 28.12 | 28.00 | 0.8594 |
+| SOTS-Outdoor | 500 / 500 | 30.53 | 30.51 | 0.9771 |
+| GoPro | 1,111 / 1,111 | 28.12 | 28.12 | 0.8572 |
 
-On the three full sets, mean PSNR was within 0.02 dB of the paper at the displayed precision. SOTS-Outdoor and GoPro used evenly spaced subsets. The 25 examples in the viewer were selected separately for inspection.
+Across all five complete test sets, the largest mean PSNR gap from Table 5 was approximately 0.02 dB. The 25 examples in the viewer were selected separately for inspection.
 
 **What changed with resolution?** Across 1,014 instrumented runs, the first two decoder blocks always had empty low-frequency masks. In block 3, 48 masks were nonempty. In a separate [nine-size sweep](https://qtfyreg23.github.io/AdaIR-Project/#denseProbe), both scenes first retained four bins at 512 px. This observation is limited to the tested inputs and checkpoint.
 

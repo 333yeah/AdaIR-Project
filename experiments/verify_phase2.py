@@ -9,7 +9,7 @@ from skimage.metrics import peak_signal_noise_ratio, structural_similarity
 root = Path(__file__).resolve().parents[1]
 out = root/'results/phase2'
 page = out/'showcase'
-sizes = dict(enhance=15, denoise_25=68, derain=100, dehaze=100, deblur=10)
+sizes = dict(enhance=15, denoise_25=68, derain=100, dehaze=500, deblur=1111)
 with (out/'metrics.csv').open(encoding='utf-8-sig') as f:
     rows = list(csv.DictReader(f))
 assert len(rows) == sum(sizes.values())
@@ -17,7 +17,8 @@ for task, n in sizes.items():
     subset = [r for r in rows if r['task']==task]
     folder = 'denoise/target' if task=='denoise_25' else task+'/input'
     names = sorted((root/'datasets/test'/folder).glob('*.*'))
-    expected = {names[i].stem for i in np.linspace(0,len(names)-1,n,dtype=int)}
+    assert len(names)==n, task
+    expected = {p.stem for p in names}
     assert {r['id'] for r in subset}==expected, task
     for r in subset:
         assert r['device']=='cuda'

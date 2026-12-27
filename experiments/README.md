@@ -37,8 +37,8 @@ Use matching file stems and PNG targets for paired inputs. Preserve dataset file
 ```powershell
 python experiments/audit.py
 python experiments/benchmark.py enhance denoise_25 derain
-python experiments/benchmark.py dehaze --limit 100
-python experiments/benchmark.py deblur --limit 10
+python experiments/benchmark.py dehaze
+python experiments/benchmark.py deblur
 python experiments/gallery.py
 python experiments/verify_phase2.py
 python experiments/phase3.py
@@ -51,7 +51,7 @@ python experiments/phase8.py
 python experiments/scale9.py
 ```
 
-- The benchmark center-crops to multiples of 16. Subsets use evenly spaced indices in filename order. Use the same input file names to preserve pairing and the CRC32-derived noise seeds.
+- The benchmark center-crops to multiples of 16. All five test sets are evaluated in full. The separate frequency study uses 100 evenly spaced SOTS-Outdoor images in filename order. Use the same input file names to preserve pairing and the CRC32-derived noise seeds.
 - The trace exporter reads the official implementation’s FFT intermediates. The packer checks for 1,014 runs, 3,042 masks and 50 interactive conditions. The FFT check also requires Node.js.
 - The site builder uses [site.html](site.html) and the generated lab. Edit this template when changing the generated page. The CSS, interaction scripts and diagram in the checkout are also source inputs.
 - The paired study checks the reference pixels and deduplicates 25 matches into 24 clean scenes. Its six instrumented replays and the separate 18-run resolution sweep check existing saved images. Recomputing on another numerical backend may affect exact pixel comparisons.

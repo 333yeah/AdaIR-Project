@@ -28,10 +28,12 @@ for task,label in labels.items():
                         median_ms=statistics.median(r['ms'] for r in group),
                         peak_MiB=max(r['peak_MiB'] for r in group),
                         both_improve=sum(r['gain_psnr_db']>0 and r['gain_ssim']>0 for r in group)))
-    sheet=Image.new('RGB',(840,160*((len(group)+1)//2)),'#111c28')
+    # Keep the JPEG preview below the format's height limit.
+    cols=4 if len(group)>800 else 2
+    sheet=Image.new('RGB',(420*cols,160*((len(group)+cols-1)//cols)),'#111c28')
     draw=ImageDraw.Draw(sheet)
     for i,r in enumerate(group):
-        x,y=i%2*420,i//2*160
+        x,y=i%cols*420,i//cols*160
         for j,kind in enumerate(('input','restored')):
             place(sheet,root/task/r['id']/(kind+'.png'),(x+j*206,y,204,135))
         draw.text((x+6,y+136),f"{r['id']}  {r['restored_psnr_db']:.2f} dB  {r['restored_ssim']:.3f}  gain {r['gain_psnr_db']:+.2f}",font=ImageFont.load_default(size=14))

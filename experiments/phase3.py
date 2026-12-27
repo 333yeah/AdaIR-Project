@@ -66,6 +66,9 @@ def run():
     net.eval().cuda()
     for task,levels in [('denoise_25',[0,10,15,25,35,50,75]),('derain',[0,25,50]),('enhance',[0,25]),('dehaze',[0,25]),('deblur',[0])]:
         paths=sorted((src/task).glob('*/metrics.json'))
+        # The frequency study uses the original 100 evenly spaced SOTS images.
+        if task=='dehaze' and len(paths)==500:
+            paths=[paths[i] for i in np.linspace(0,499,100,dtype=int)]
         if task=='deblur':paths=[p for p in paths if p.parent.name in sel[task][:2]]
         for j,p in enumerate(paths):
             folder=p.parent

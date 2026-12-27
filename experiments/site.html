@@ -52,14 +52,14 @@
 <div id="chapters" aria-label="Jump to a chapter"></div>
 </div>
 <p class="fine" id="filmNote">Silent film with English captions. Wipes compare saved predictions with degraded inputs. Some views are cropped for framing. Scores use the full evaluated frames.</p>
-<details><summary>Read the film summary</summary><p>The same AdaIR-5D checkpoint removes haze, brightens a dark room, suppresses rain and noise, and reduces motion blur. On a shared vase photograph, the rain residual has directional bands while the noise residual is diffuse. In the 512 px city crop, just four frequency bins hold 88.71% of the projected energy. The high branch weights locations and the low branch weights channels. On LOL-v1, adding noise reduces mean restored PSNR from 23.00 to 7.74 dB. The main evaluation covers 293 pairs, including two sampled datasets.</p></details>
+<details><summary>Read the film summary</summary><p>The same AdaIR-5D checkpoint removes haze, brightens a dark room, suppresses rain and noise, and reduces motion blur. On a shared vase photograph, the rain residual has directional bands while the noise residual is diffuse. In the 512 px city crop, just four frequency bins hold 88.71% of the projected energy. The high branch weights locations and the low branch weights channels. On LOL-v1, adding noise reduces mean restored PSNR from 23.00 to 7.74 dB. The main evaluation covers 1,794 pairs across five complete test sets.</p></details>
 </div></section>
 <section id="overview"><div class="wrap">
 <small>Independent experiments</small>
 <h2>What we found</h2>
-<div class="numbers"><a href="#demo"><strong>5</strong>Restoration tasks</a><a href="#results"><strong>293</strong>Test pairs</a><a href="#lab"><strong>1,014</strong>Recorded runs</a><a href="masks.csv" download><strong>3,042</strong>Decoder masks ↓</a></div>
+<div class="numbers"><a href="#demo"><strong>5</strong>Restoration tasks</a><a href="#results"><strong>1,794</strong>Test pairs</a><a href="#lab"><strong>1,014</strong>Recorded runs</a><a href="masks.csv" download><strong>3,042</strong>Decoder masks ↓</a></div>
 <div class="stories">
-<a href="#results"><img src="trace/denoise_25-210088-25/output.png" alt="" loading="lazy"><small>Reproduction ↗</small><strong>The largest PSNR gap on the full sets is approximately 0.02 dB</strong><span>Compare our measurements with Table 5.</span></a>
+<a href="#results"><img src="trace/denoise_25-210088-25/output.png" alt="" loading="lazy"><small>Reproduction ↗</small><strong>The largest PSNR gap across all five test sets is approximately 0.02 dB</strong><span>Compare our measurements with Table 5.</span></a>
 <a href="#lab"><img loading="lazy" src="trace/scale-0073_0.8_0.16-512/3/spectrum.png" alt=""><small>Model analysis ↗</small><strong>Four bins hold 88.71% of the energy</strong><span>See what changes when we resize the same city view.</span></a>
 <a href="#overlap" id="storyDark"><img loading="lazy" src="trace/enhance-669-0/output.png" alt=""><small>Mixed degradations ↗</small><strong>Added noise costs 15.26 dB in low light</strong><span>Inspect the bowling lanes before and after adding noise.</span></a>
 </div></div></section>
@@ -85,15 +85,15 @@
 <section id="results"><div class="wrap">
 <small>02 &nbsp; / &nbsp; INDEPENDENT EVALUATION</small>
 <h2>How close are we to the paper?</h2>
-<p>Across the three full test sets, the largest difference between our mean PSNR and the value reported in Table 5 is <strong>approximately 0.02 dB</strong>. The last two rows use subsets, so their differences also reflect which images we tested.</p>
+<p>Across all five test sets, the largest difference between our mean PSNR and the value reported in Table 5 is <strong>approximately 0.02 dB</strong>.</p>
 <div class="row"><a href="https://arxiv.org/pdf/2403.14614#page=12" target="_blank" rel="noopener">Cui et al. · Table 5 ↗</a><div class="buttons" id="compareMode"></div></div>
 <div id="replica" aria-live="polite"></div>
 <p class="fine" id="compareNote"></p>
-<h3>What changed across 293 pairs?</h3>
+<h3>What changed across 1,794 pairs?</h3>
 <p>We ran the authors’ five-task checkpoint on one RTX 5050 Laptop GPU. Compare the degraded inputs with the restored outputs below. The five scenes in each demo are a curated subset.</p>
 <div class="row"><div class="buttons" id="tableMode"></div><a href="per-image.csv" download>Per-image data ↓</a></div>
 <div class="scroll"><table id="bench"><thead></thead><tbody></tbody></table></div>
-<p class="fine">Select a task to open the demo. We used all of LOL-v1, BSD68 (σ = 25) and Rain100L, plus evenly spaced samples from SOTS-Outdoor (100 of 500) and GoPro (10 of 1,111).</p>
+<p class="fine">Select a task to open the demo. We evaluated every pair in LOL-v1, BSD68 (σ = 25), Rain100L, SOTS-Outdoor and GoPro.</p>
 <details><summary>Evaluation protocol and limitations</summary>
 <p>We center-cropped each image to multiples of 16, used FP32 with a batch size of one, and calculated image-wise RGB PSNR and SSIM on rounded 8-bit results. Timing covers synchronized GPU forward passes only. Peak allocation is measured by PyTorch. Different resolutions make runtime comparisons task-specific.</p>
 <p>The viewer uses saved predictions. Only the Paper column comes from Table 5. Noise draws, preprocessing and evaluation code can affect agreement. For each image we use the corresponding clean target, including for the synthetic noise experiments.</p><a href="evaluation.csv" download>Evaluation summary ↓</a></details>
@@ -135,7 +135,7 @@
 <div class="hero"><div class="intro">
 <!--EXPERIMENTS-->
 <section id="limits"><div class="wrap"><small>LIMITATIONS</small>
-<h2>Where restoration falls short</h2><p>Both metrics improved on 289 of 293 images. Here are the four exceptions. Look at the missing grid lines behind the subject and the darker buildings in the hazy scenes.</p>
+<h2>Where restoration falls short</h2><p>Both metrics improved on 1,769 of 1,794 images. Here are four of the 25 exceptions. Look at the missing grid lines behind the subject and the darker buildings in the hazy scenes.</p>
 <div class="buttons" id="failureTabs"></div><div class="triplet" id="failure"></div><p class="fine" id="failureText"></p></div></section>
 <section id="citation"><div class="wrap"><div class="row"><h2>Cite the original paper</h2><button id="copy">Copy BibTeX</button></div>
 <pre id="bib">@inproceedings{cui2025adair,
