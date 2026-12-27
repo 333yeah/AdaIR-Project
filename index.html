@@ -5,8 +5,8 @@
 <script defer src="explore/language.js?v=d909c315a8"></script>
 <meta name="description" content="Explore AdaIR-5D across five image restoration tasks with paired examples, decoder traces, interactive Fourier analysis and independent experiments.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css?v=0e1bd497fd">
-<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css?v=e02ee88820">
-<style>.headerActions,#language{display:flex;align-items:center;white-space:nowrap}#language{appearance:none;background:transparent;border:0;color:#c2cedb;gap:6px}</style></head><body id="top">
+<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css?v=aebb1c5ed6">
+<style>.headerActions,#language{display:flex;align-items:center;white-space:nowrap}#language{appearance:none;gap:6px}</style></head><body id="top">
 <a class="skip" href="#demo">Skip to interactive results</a>
 <header><div class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
@@ -33,7 +33,14 @@
 <a href="https://github.com/c-yn/AdaIR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>Code</a>
 <a href="https://drive.google.com/drive/folders/1x2LN4kWkO3S65jJlH-1INUFiYt8KFzPH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2L22 7V17L12 22L2 17V7ZM12 22V12L2 7M12 12L22 7M7 4.5L17 9.5"/></svg>Weights</a>
 <a href="#citation"><svg viewBox="0 0 24 24"><path d="M4 15H10V8H4V15Q4 19 8 19M14 15H20V8H14V15Q14 19 18 19"/></svg>BibTeX</a>
-</div></div></div>
+</div>
+<div class="studioLinks" role="group" aria-label="Interactive studio">
+<a href="explore/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 17.5h7M17.5 14v7"/></svg>Gain map<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="explore/index.html?view=blind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>Blind test<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="explore/index.html?view=fft"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg>Local FFT<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="explore/index.html?view=talk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M10 8l5 2.5-5 2.5z"/></svg>Present<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</div>
+</div></div>
 <div class="wrap viewer" id="demo" aria-label="Interactive restoration comparison">
 <div id="tasks" role="group" aria-label="Restoration task"></div>
 <div id="screen">
@@ -47,13 +54,6 @@
 <div class="readouts"><div><small id="origin"></small><h3 id="subject"></h3></div><div id="quality" aria-live="polite"></div><button id="detailsToggle" aria-expanded="false" aria-controls="patches">Compare crops ＋</button></div>
 <div id="patches" hidden><p>Move across the large image to inspect the same 128 × 128 region in all three originals.</p><div class="crops"><figure><div></div><figcaption>Input</figcaption></figure><figure><div></div><figcaption>AdaIR-5D</figcaption></figure><figure><div></div><figcaption>Ground truth</figcaption></figure></div></div>
 <div class="under"><span>Drag the divider. Scroll or pinch to zoom, then drag to pan. Double-click to reset. Scores cover the full image.</span><button id="follow">Inspect this scene in the lab ↗</button></div>
-<div class="studioLinks" role="group" aria-labelledby="studioTitle">
-<strong id="studioTitle">Interactive studio</strong>
-<a href="explore/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 17.5h7M17.5 14v7"/></svg>Gain map<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-<a href="explore/index.html?view=blind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>Blind test<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-<a href="explore/index.html?view=fft"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg>Local FFT<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-<a href="explore/index.html?view=talk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M10 8l5 2.5-5 2.5z"/></svg>Present<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
-</div>
 </div></div>
 <section id="filmTour"><div class="wrap">
 <div class="filmTitle"><small>Project film &nbsp; / &nbsp; 01:00</small><a href="adair.mp4" download>Download MP4 ↓</a></div>
