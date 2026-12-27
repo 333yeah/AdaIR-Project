@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AdaIR · Interactive studio</title>
+  <link rel="icon" href="../mark.svg" />
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <a href="../index.html"><img src="../mark.svg" width="32" alt="" /> AdaIR ↖</a>
+    <nav>
+      <button data-view="map" data-zh="增益热力图">Gain map</button>
+      <button data-view="blind" data-zh="视觉盲测">Blind test</button>
+      <button data-view="fft" data-zh="本地频谱">Local FFT</button>
+      <button data-view="talk" data-zh="课堂演示">Present</button>
+    </nav>
+    <button id="lang" data-zh="English">中文</button>
+    <button id="share" data-zh="分享视图">Share view</button>
+  </header>
+  <main>
+    <p id="message" role="status"></p>
+    <section id="map">
+      <small>01 &nbsp; / &nbsp; RGB · Δ MAE</small>
+      <h1 data-zh="哪些区域得到了改善？">Where does AdaIR help?</h1>
+      <div class="row">
+        <select id="sample" aria-label="Sample / 样本"></select>
+        <label
+          ><span data-zh="叠加强度">Overlay</span> <input id="opacity" type="range" value="70"
+        /></label>
+        <button id="worst" data-zh="定位误差最大的图块">Highest error tile</button>
+        <button id="reset" data-zh="重置选区">Reset region</button>
+      </div>
+      <div class="layout">
+        <div>
+          <canvas id="heat" aria-label="Pixel gain / 像素增益"></canvas>
+          <div class="row legend"><b id="better"></b><b id="same"></b><b id="worse"></b></div>
+          <p id="pixel"></p>
+        </div>
+        <aside>
+          <p data-zh="在图上移动查看像素误差，拖动框选区域，对比同一位置的细节。">
+            Hover to read pixel errors. Drag a rectangle to compare matching crops.
+          </p>
+          <div id="crops"></div>
+          <p id="region"></p>
+          <p id="edges"></p>
+        </aside>
+      </div>
+      <details>
+        <summary data-zh="如何解读热力图">Reading the map</summary>
+        <p
+          data-zh="以参考图为准，输入与复原图的 RGB 平均绝对误差之差为增益。大于 1 为改善，小于 −1 为恶化，其余视为基本不变。颜色在 ±32 饱和。比例按整图计算。参考图亮度与左侧或上方相差至少 20 时记为边缘。最大误差按复原后平均绝对误差在 64 × 64 网格上搜索，边界图块可能更小。"
+        >
+          Gain is input minus restored mean absolute RGB error against the reference. Changes within ±1
+          count as stable. Color saturates at ±32. Percentages cover the whole image. An edge is a
+          reference luminance jump of at least 20 from the left or above. Highest error ranks 64 × 64
+          tiles by restored MAE, including smaller boundary tiles.
+        </p>
+      </details>
+    </section>
+    <section id="blind" hidden>
+      <small>02 &nbsp; / &nbsp; A + B</small>
+      <h1 id="question"></h1>
+      <div class="row">
+        <select id="mode" aria-label="Mode / 模式">
+          <option data-zh="输入与复原图" value="input">Input vs restored</option>
+          <option data-zh="复原图与参考图" value="target">Restored vs reference</option>
+        </select>
+        <button id="restart" data-zh="重新开始">Restart</button><strong id="round"></strong>
+      </div>
+      <div class="pair" id="choices"></div>
+      <div class="row">
+        <button id="tie" data-zh="难以区分">Can't tell</button
+        ><button hidden id="next" data-zh="下一题 →">Next →</button>
+      </div>
+      <p id="answer" role="status"></p>
+      <div id="score"></div>
+      <p data-zh="每种任务随机抽取两张。结果仅反映你本轮的判断，不计入论文评测。">
+        Two random scenes per task. Your choices stay in this session and are excluded from the
+        benchmark.
+      </p>
+    </section>
+    <section id="fft" hidden>
+      <small>03 &nbsp; / &nbsp; FFT · 256 × 256</small>
+      <h1 data-zh="探索自己照片的频谱">Explore your own spectrum</h1>
+      <label id="drop"
+        ><span data-zh="拖入或选择照片 · 仅在本机处理 · 不运行 AdaIR"
+          >Drop or choose a photo · on device only · no AdaIR inference</span
+        ><input type="file" id="file" accept="image/png,image/jpeg,image/webp"
+      /></label>
+      <p data-zh="取中心正方形缩放至 256 × 256。分享链接只包含控件设置，不包含照片。">
+        The center square is resized to 256 × 256. Shared links include settings only, never your photo.
+      </p>
+      <div class="row">
+        <select id="channel" aria-label="Channel / 通道">
+          <option data-zh="灰度" value="Y">Luma</option>
+          <option>R</option>
+          <option>G</option>
+          <option>B</option>
+        </select>
+        <select id="effect" aria-label="Effect / 退化">
+          <option value="none" data-zh="原图">Original</option>
+          <option value="noise" data-zh="均匀噪声">Uniform noise</option>
+          <option value="blur" data-zh="模糊">Blur</option>
+          <option value="jpeg" data-zh="JPEG 压缩">JPEG</option>
+        </select>
+        <label
+          ><span data-zh="强度">Strength</span><input type="range" id="strength" value="40"
+        /></label>
+        <label
+          ><span data-zh="低通半径">Low-pass radius</span
+          ><input type="range" id="radius" max="128" value="16" /><output id="bins"></output
+        ></label>
+        <button id="save" data-zh="下载对照图">Save comparison</button>
+      </div>
+      <div id="plots"></div>
+      <p id="energy"></p>
+    </section>
+    <section id="talk" hidden>
+      <small>04 &nbsp; / &nbsp; ADAIR–5D</small>
+      <div class="row">
+        <select id="route" aria-label="Duration / 时长">
+          <option value="3" data-zh="3 分钟">3 minutes</option>
+          <option value="5" data-zh="5 分钟">5 minutes</option>
+        </select>
+        <button id="play" data-zh="自动播放">Play</button>
+        <button id="full" data-zh="全屏">Full screen</button>
+        <button id="back" aria-label="Previous / 上一页">←</button><strong id="page"></strong
+        ><button id="forward" aria-label="Next / 下一页">→</button>
+        <select id="jump" aria-label="Chapter / 章节"></select>
+      </div>
+      <h1 id="heading"></h1>
+      <div id="wipe"><img alt="AdaIR" id="after" /><img alt="Input / 输入" id="before" /></div>
+      <p id="note"></p>
+    </section>
+  </main>
+  <script src="../samples.js"></script>
+  <script src="../fft.js"></script>
+  <script src="studio.js"></script>
+</html>
