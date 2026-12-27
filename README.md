@@ -36,7 +36,14 @@ The [released implementation](https://github.com/c-yn/AdaIR/blob/ccb8b98e49614e0
 
 - **Training crop.** For a 128 × 128 crop, the three feature sizes are 16, 32 and 64. Each mask is necessarily empty. Integer indexing disconnects the mask generator from the loss along this path. A larger crop can open the mask while leaving that gradient path broken.
 - **Test images.** We ran the mask generator independently on [all 1,794 benchmark inputs](natural-masks.csv). The first two masks stayed empty. Block 3 kept four bins on 125 of 500 SOTS-Outdoor images and eight bins on all 1,111 GoPro frames. It kept none on LOL-v1, BSD68 or Rain100L.
-- **Inference.** [Compare five settings](https://qtfyreg23.github.io/AdaIR-Project/#force) with fixed weights. We compare each output with the released model on the same input. The paper's Table 7 studies variants trained separately.
+- **Inference.** [Compare five settings](https://qtfyreg23.github.io/AdaIR-Project/#force) across 8,970 runs with fixed weights. Closing the mask changed all 1,236 naturally open outputs. The 558 naturally closed outputs stayed identical down to every 8-bit RGB value. The paper's Table 7 studies variants trained separately.
+
+For naturally open inputs, closing the mask sometimes helped and sometimes hurt. Differences below use the released prediction for the same image on the same GPU.
+
+| Dataset | Naturally open | Higher / lower PSNR after closure | Mean ΔPSNR (dB) | Mean ΔSSIM |
+| --- | ---: | ---: | ---: | ---: |
+| SOTS-Outdoor | 125 | 81 / 44 | +0.00971 | +0.0000274 |
+| GoPro | 1,111 | 458 / 653 | −0.00298 | −0.0000879 |
 
 [Try the mask calculator](https://qtfyreg23.github.io/AdaIR-Project/#emptyMask) · [Read the gradient and checkpoint checks](https://qtfyreg23.github.io/AdaIR-Project/#audit) · [Reproduce the study](experiments/README.md#frequency-mask-study)
 
