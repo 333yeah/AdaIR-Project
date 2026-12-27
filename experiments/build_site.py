@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv, json, shutil
 from PIL import Image
+from export_scores import export_scores
 R=Path(__file__).resolve().parents[1]
 P=R/'results/phase2'
 L=R/'results/phase3/lab'
@@ -18,6 +19,7 @@ for name in ['architecture.svg','architecture.drawio','attention.csv','summary.c
     cp(L/name,name)
 for file,rel in [(P/'summary.csv','evaluation.csv'),(P/'metrics.csv','per-image.csv'),(L.parent/'masks.csv','masks.csv'),(L.parent/'metrics.csv','conditions.csv')]:
     cp(file,rel)
+export_scores()
 samples=json.loads(read(P/'showcase/samples.json'))
 for r in samples:
     for path in r['assets'].values():cp(P/'showcase'/path,path)

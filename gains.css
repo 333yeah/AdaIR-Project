@@ -1,0 +1,107 @@
+#gains {
+  --accent: #002fa7;
+  margin-top: 44px;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+#gains h3 {margin: 0}
+#gains button, #gains select {font-family: inherit}
+#gains button[aria-pressed=true] {background: var(--accent); border-color: var(--accent)}
+.gain-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 336px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+}
+.gain-figure, .gain-inspector {min-width: 0; padding: 22px}
+.gain-figure .fine {margin: 15px 0 0}
+#gainPlot {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 70px 84px;
+  column-gap: 10px;
+  font-size: 14px;
+  text-align: right;
+}
+.gain-head, .gain-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  min-height: 53px;
+}
+.gain-head {min-height: 36px; color: #455d70; font-size: 13px; font-weight: 600}
+.gain-head span:nth-child(-n+2), .gain-row strong {text-align: left}
+.gain-row:has(.selected) strong {color: var(--accent)}
+.gain-track {
+  position: relative;
+  align-self: stretch;
+  background: linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / var(--step) 100%;
+  border-right: 1px solid var(--line);
+}
+.gain-track::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 var(--zero);
+  border-left: 1px solid #53677b;
+}
+.gain-dot {
+  position: absolute;
+  width: var(--diameter);
+  height: var(--diameter);
+  transform: translate(-50%, -50%);
+  background: var(--green);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.gain-dot.drop {background: #fff; border: 2px solid var(--ink); width: 8px; height: 8px}
+.gain-dot:is(:hover, .selected) {
+  background: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+  z-index: 1;
+}
+.gain-axis {grid-column: 2; position: relative; height: 26px; font-size: 12px; color: #455d70}
+.gain-axis span {position: absolute; top: 6px; transform: translateX(-50%)}
+.gain-inspector {border-left: 1px solid var(--line); font-size: 14px}
+.gain-inspector .row {margin: 16px 0 6px; font-size: 13px; color: #455d70; gap: 4px}
+.gain-picker {display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 6px}
+.gain-picker button {padding: 0; display: grid; place-items: center}
+.gain-picker svg {width: 18px; fill: none; stroke: currentColor; stroke-width: 2}
+#gainImage {margin: 0; padding-inline: 8px}
+#gainSet {display: block; margin: 20px 0 8px; color: var(--accent); overflow-wrap: anywhere}
+#gains table {font-size: 14px; margin-bottom: 14px}
+#gains th, #gains td {padding: 7px 0; font-size: inherit; background: transparent}
+#gains th {font-size: 13px; color: #455d70}
+#gains td:last-child {color: var(--green); font-weight: 600}
+#gains td.drop:last-child {color: var(--ink); text-decoration: underline; text-underline-offset: 3px}
+#gainLink {text-decoration: underline; text-underline-offset: 3px}
+@media (max-width: 1090px) {
+  .gain-layout {grid-template-columns: minmax(0, 1fr) 310px}
+  .gain-figure, .gain-inspector {padding: 16px}
+  #gainPlot {grid-template-columns: 97px minmax(0, 1fr) 57px 71px; font-size: 13px}
+}
+@media (max-width: 940px) {
+  .gain-layout {grid-template-columns: 100%}
+  .gain-inspector {border: 0; border-top: 1px solid var(--line)}
+}
+@media (max-width: 640px) {
+  #gainPlot {grid-template-columns: 1fr 55px 68px}
+  .gain-head span:nth-child(2) {display: none}
+  .gain-row {padding: 9px 0 4px}
+  .gain-track {grid-column: 1 / -1; grid-row: 2; min-height: 33px; margin: 3px 9px 0}
+  .gain-axis {grid-column: 1 / -1; margin: 0 9px}
+  .gain-figure, .gain-inspector {padding: 14px}
+  #gains table {font-size: 13px}
+}
+.gain-dot.muted:not(:hover) {opacity: .2}
+#gainPreview:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+#gainPreview img {border-radius: 4px; background: var(--lite)}
+#gainPreview figcaption {margin-top: 3px; font-size: 12px}

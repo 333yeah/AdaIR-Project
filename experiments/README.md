@@ -57,6 +57,18 @@ python experiments/scale9.py
 - The paired study checks the reference pixels and deduplicates 25 matches into 24 clean scenes. Its six instrumented replays and the separate 18-run resolution sweep check existing saved images. Recomputing on another numerical backend may affect exact pixel comparisons.
 - The inference scripts reuse cached records. Keep results from different checkpoints and dataset revisions in separate working copies.
 
+## Per-image results without GPU inference
+
+Open `index.html#gains` on a local server or open `index.html` directly and choose Results. Each dot shows one evaluated pair. Vertical offsets separate overlapping points. Filtering changes the list of selectable images and dims other dots. The median gain and the count of strictly positive gains always cover the evaluated images in that row. Both use unrounded scores.
+
+The site builder runs [export_scores.py](export_scores.py) after copying the two evaluation CSVs. You can check the released data with just the Python standard library.
+
+```sh
+python experiments/export_scores.py --check
+```
+
+This checks unique task and image IDs, finite scores, per-image differences, task counts, means and counts of images that improved on both metrics. It also verifies that `scores.js` matches the CSVs. Omit `--check` to regenerate it. The page loads this script directly so it can work offline without a local server.
+
 ## Film and tests without GPU inference
 
 The film uses the checked-in images, gate weights and resolution CSV. Rendering uses Windows Segoe UI and FFmpeg from the Windows imageio-ffmpeg wheel. The preview mode writes stills to `results/phase9` and refreshes the cover. Omit `--proof` to render the full MP4.
@@ -67,7 +79,7 @@ python -m pip install --target results/phase9/tools imageio-ffmpeg==0.6.0
 python experiments/film9.py --proof
 ```
 
-Browser checks use Node.js, Playwright, Sharp and Microsoft Edge. The local test opens the checked-in index directly. The two remote tests contact the published site. Change the Edge executable path in the scripts if your installation differs.
+Browser checks use Node.js, Playwright and Sharp. The local test opens the checked-in index directly. For `check_site.cjs`, set `BROWSER_PATH` to a Chromium-based browser executable or use the defaults (Edge on Windows, Playwright Chromium elsewhere). Install the latter with `npx playwright install chromium` if needed. The two remote tests contact the published site. The separate `review9.cjs` script assumes the original Windows Edge path.
 
 ```powershell
 npm install --no-save --package-lock=false playwright sharp

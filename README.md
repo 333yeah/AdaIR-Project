@@ -10,6 +10,7 @@ This is an independent course reproduction of **Cui et al., ICLR 2025**. We used
 
 - [Compare restored images](https://qtfyreg23.github.io/AdaIR-Project/#demo) — drag the divider, pinch or scroll to zoom, and inspect matching crops against the clean target.
 - [Follow the signal](https://qtfyreg23.github.io/AdaIR-Project/#method) — step through six recorded inputs, the frequency split and the spatial and channel gates in decoder block 3.
+- **Inspect individual gains** — open [the local page](index.html#gains) and go to Results → Which images lost quality? Switch between PSNR and SSIM, browse by test set or filter for drops. The 25 demo scenes and four exceptions have image comparisons.
 - [Compare matched scenes](https://qtfyreg23.github.io/AdaIR-Project/#paired) — inspect rain and noise on 24 identical clean targets, with synchronized dividers and residual spectra.
 - [Explore the frequency lab](https://qtfyreg23.github.io/AdaIR-Project/#lab) — inspect the learned masks or try a separate [browser FFT](https://qtfyreg23.github.io/AdaIR-Project/#fft). The sliders change a grayscale signal experiment. Model predictions are precomputed.
 - [Stress-test the model](https://qtfyreg23.github.io/AdaIR-Project/#tests) — compare seven noise levels, mixed degradations and [four exceptions](https://qtfyreg23.github.io/AdaIR-Project/#limits).
@@ -30,6 +31,8 @@ On the three full sets, mean PSNR was within 0.02 dB of the paper at the display
 
 **What changed with resolution?** Across 1,014 instrumented runs, the first two decoder blocks always had empty low-frequency masks. In block 3, 48 masks were nonempty. In a separate [nine-size sweep](https://qtfyreg23.github.io/AdaIR-Project/#denseProbe), both scenes first retained four bins at 512 px. This observation is limited to the tested inputs and checkpoint.
 
+**When did the metrics disagree?** Both scores rose on 289 of 293 images. Three SOTS-Outdoor images lost both PSNR and SSIM. On Rain100L image `rain-024`, PSNR fell by 0.90 dB while SSIM rose by 0.1027. These changes compare each restored output with its own degraded input, using the same clean target for both scores.
+
 [Per-image scores](per-image.csv) · [Evaluation summary](evaluation.csv) · [Matched pairs](study/pairs.csv) · [Mask records](masks.csv) · [Attention checks](attention.csv) · [Resolution sweep](resolution.csv) · [Stress tests](summary.csv)
 
 ## Run locally
@@ -47,6 +50,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | Files | Purpose |
 | --- | --- |
 | [index.html](index.html), [site.css](site.css), [project.js](project.js) | Page layout, viewer, metrics and navigation |
+| [gains.js](gains.js), [gains.css](gains.css), [scores.js](scores.js) | Per-image gain plots, image inspector and offline data generated from [per-image.csv](per-image.csv) |
 | [insights.js](insights.js), [studio.js](studio.js), [visuals.js](visuals.js) | Paper comparisons, recorded animation, shared scenes and canvas effects |
 | [fft.js](fft.js), [lab.js](lab.js), [tour.js](tour.js) | Fourier transform, trace viewer, resolution plot and film chapters |
 | [assets](assets), [trace](trace), [study](study), [limits](limits) | Saved images, model recordings, paired data and failure cases |

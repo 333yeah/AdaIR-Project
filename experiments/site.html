@@ -5,6 +5,7 @@
 <meta name="description" content="Explore AdaIR-5D across five image restoration tasks with paired examples, decoder traces, interactive Fourier analysis and independent experiments.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="gains.css">
 </head><body id="top">
 <a class="skip" href="#demo">Skip to interactive results</a>
 <header><div class="wrap">
@@ -94,6 +95,35 @@
 <div class="row"><div class="buttons" id="tableMode"></div><a href="per-image.csv" download>Per-image data ↓</a></div>
 <div class="scroll"><table id="bench"><thead></thead><tbody></tbody></table></div>
 <p class="fine">Select a task to open the demo. We used all of LOL-v1, BSD68 (σ = 25) and Rain100L, plus evenly spaced samples from SOTS-Outdoor (100 of 500) and GoPro (10 of 1,111).</p>
+<div id="gains" role="region" aria-labelledby="gainTitle">
+<div class="row"><h3 id="gainTitle">Which images lost quality?</h3>
+<div class="buttons" id="gainMode" role="group" aria-label="Gain metric">
+<button data-metric="psnr_db" aria-pressed="true">PSNR (dB)</button>
+<button data-metric="ssim" aria-pressed="false">SSIM</button>
+</div></div>
+<p>PSNR fell on four images. SSIM also fell on three, but rose on <strong>rain-024</strong>. Switch metrics to follow the same image, or select another dot to inspect its scores.</p>
+<div class="gain-layout">
+<div class="gain-figure">
+<div id="gainPlot"></div>
+<p class="fine">Each dot represents one image. Gain is the restored score minus the input score. Dots left of zero indicate a drop. Filtering dims other images. Each row still shows the median gain and count of positive gains for all tested images in that set.</p>
+</div>
+<div class="gain-inspector">
+<label>Browse images<select id="gainScope"></select></label>
+<div class="row"><label for="gainImage" id="gainOrder">Image</label><span id="gainRank"></span></div>
+<div class="gain-picker">
+<button id="gainPrev" aria-label="Previous image by gain"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg></button>
+<select id="gainImage"></select>
+<button id="gainNext" aria-label="Next image by gain"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg></button>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<strong id="gainSet"></strong>
+<table aria-label="Selected image scores"><thead><tr><th>Metric</th><th>Input</th><th>AdaIR</th><th>Gain</th></tr></thead>
+<tbody id="gainScores"></tbody></table>
+</div>
+<div id="gainPreview"></div>
+<a id="gainLink" hidden></a><span id="gainMissing" class="fine" hidden>No image comparison in the demo or limitations gallery.</span>
+</div>
+</div></div>
 <details><summary>Evaluation protocol and limitations</summary>
 <p>We center-cropped each image to multiples of 16, used FP32 with a batch size of one, and calculated image-wise RGB PSNR and SSIM on rounded 8-bit results. Timing covers synchronized GPU forward passes only. Peak allocation is measured by PyTorch. Different resolutions make runtime comparisons task-specific.</p>
 <p>The viewer uses saved predictions. Only the Paper column comes from Table 5. Noise draws, preprocessing and evaluation code can affect agreement. For each image we use the corresponding clean target, including for the synthetic noise experiments.</p><a href="evaluation.csv" download>Evaluation summary ↓</a></details>
@@ -149,4 +179,5 @@
 <p>Evaluation images come from BSD68 (color), Rain100L, RESIDE SOTS-Outdoor, GoPro and LOL-v1. See the <a href="https://github.com/c-yn/AdaIR/blob/main/INSTALL.md">authors’ data guide</a> for dataset sources. Visual references for the presentation include <a href="https://rover-xingyu.github.io/LoopViM/">LoopViM</a>, <a href="https://cat-4d.github.io/">CAT4D</a> and <a href="https://kaist-viclab.github.io/AVSR-Diff/">AVSR-Diff</a>.</p>
 <div class="buttons"><a href="masks.csv" download>3,042 mask records ↓</a><a href="conditions.csv" download>Experiment scores ↓</a><a href="https://arxiv.org/abs/2403.14614">arXiv ↗</a></div></details>
 </div></section></main><footer class="wrap row">AdaIR · ICLR 2025 reproduction<a href="#top">Back to top ↑</a></footer>
-<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script></body></html>
+<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script>
+<script src="scores.js"></script><script src="gains.js"></script></body></html>

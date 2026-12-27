@@ -2,7 +2,8 @@ const {chromium}=require('playwright'),path=require('path'),{pathToFileURL}=requ
 (async()=>{
 const live=process.argv.includes('--live');
 const dir=path.resolve(__dirname,'../results/phase9',live?'live':'local');fs.mkdirSync(dir,{recursive:true});
-const browser=await chromium.launch({executablePath:'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',headless:true,args:['--disable-gpu']});
+const executablePath=process.env.BROWSER_PATH||(process.platform==='win32'?'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe':undefined);
+const browser=await chromium.launch({executablePath,headless:true,args:['--disable-gpu']});
 try{
 const p=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
 p.setDefaultTimeout(live?60000:4500);
@@ -214,6 +215,50 @@ assert.notEqual(await p.inputValue('#wipe'),'475');
 await p.evaluate(()=>{$('playSteps').click();$('auto').click()});
 console.log(await p.evaluate(()=>[$('bench').innerText,$('err').textContent,$('failureText').textContent,document.querySelectorAll('section section').length]));
 for(const width of [320,375,810,1024])await checkWidth(width,900);
+if(!live||await p.locator('#gains').count()){
+ await p.emulateMedia({reducedMotion:'reduce'});
+ const rain=p.locator('#gainPlot .gain-row[data-task="derain"]');
+ const rainCount=async()=>(await rain.locator('.gain-count').textContent()).replace(/\s/g,'');
+ assert.equal(await p.locator('#gainPlot .gain-row').count(),5);
+ assert.equal(await p.locator('#gainPlot .gain-dot').count(),293);
+ assert.equal(await rainCount(),'99/100');
+ assert.match(await rain.locator('.gain-median').textContent(),/\+12\.71/);
+ assert.equal(await p.inputValue('#gainImage'),'derain/rain-024');
+ const scores=await p.innerText('#gainScores');
+ assert.match(scores,/[-−]0\.90/);
+ assert.match(scores,/\+0\.1027/);
+ await p.evaluate(()=>$('gains').scrollIntoView());
+ await p.evaluate(()=>Promise.all([...$('gainPreview').querySelectorAll('img')].map(im=>im.decode())));
+ await snap('gains');
+ await p.focus('#gainNext');await p.keyboard.press('Enter');
+ assert.notEqual(await p.inputValue('#gainImage'),'derain/rain-024');
+ await p.click('#gainPrev');
+ await p.click('#gainMode [data-metric="ssim"]');
+ assert.equal(await p.inputValue('#gainImage'),'derain/rain-024');
+ assert.equal(await rainCount(),'100/100');
+ await p.click('#gainMode [data-metric="psnr_db"]');
+ await p.click('#gainPlot .gain-dot[data-id="0093_0.8_0.08"]');
+ assert.equal(await p.inputValue('#gainImage'),'dehaze/0093_0.8_0.08');
+ assert.equal(await p.getAttribute('#gainLink','href'),'#limits');
+ await p.click('#gainLink');
+ assert.equal(await p.innerText('#failureTabs [aria-pressed="true"]'),'0093_0.8_0.08');
+ for(const [scope,n] of [['drops',4],['saved',29],['all',293],['deblur',10]]){
+  await p.selectOption('#gainScope',scope);
+  assert.equal(await p.locator('#gainImage option').count(),n);
+  assert.equal(await p.locator('#gainPlot .gain-dot:not(.muted)').count(),n);
+ }
+ await p.selectOption('#gainImage',{index:0});
+ assert.equal(await p.inputValue('#gainImage'),'deblur/GOPR0396_11_00-000071');
+ assert(await p.isHidden('#gainLink'));
+ assert.equal(await p.locator('#gainPreview img').count(),0);
+ await p.selectOption('#gainImage','deblur/GOPR0384_11_00-000001');
+ assert.equal(await p.getAttribute('#gainLink','href'),'#demo');
+ assert.equal(await p.locator('#gainPreview img').count(),3);
+ await checkWidth(320,900);
+ await checkWidth(1024,900);
+ await p.click('#gainLink');
+ assert((await p.innerText('#origin')).includes('GOPR0384_11_00-000001'));
+}
 await p.evaluate(async()=>{
  const grid=document.createElement('div');grid.id='review';grid.style='display:grid;grid-template-columns:repeat(5,1fr);width:850px';
  document.body.append(grid);
@@ -224,7 +269,7 @@ await p.evaluate(async()=>{
 });
 await p.locator('#review').screenshot({path:path.join(dir,'samples-small.png')});
 assert.deepEqual(errors,[]);
-fs.writeFileSync(path.join(dir,'checks.json'),JSON.stringify({url:p.url(),time:new Date().toISOString(),browser:browser.version(),errors,passed:true},null,2));
+fs.writeFileSync(path.join(dir,'checks.json'),JSON.stringify({url:response.url(),time:new Date().toISOString(),browser:browser.version(),errors,passed:true},null,2));
 console.log('Passed');
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
