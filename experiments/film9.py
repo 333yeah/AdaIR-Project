@@ -124,7 +124,7 @@ def frame(t):
         head('ADAIR-5D   /   RESULTS','How closely did we reproduce the paper?')
         for i,(x,n,l) in enumerate([(86,'293','test pairs'),(681,'1,014','instrumented runs'),(1276,'3,042','recorded masks')]):
             text(x,391,n,128,mint,True);text(x,508,l,43,ice)
-        text(86,678,'Mean PSNR within 0.02 dB of Table 5 on all three full sets.',52,ice,True)
+        text(86,678,'The largest PSNR gap on the full sets is approximately 0.02 dB.',52,ice,True)
         text(86,766,'Full sets: LOL-v1, BSD68 and Rain100L. Subsets: SOTS-Outdoor and GoPro.',39,muted)
         text(86,930,'qtfyreg23.github.io/AdaIR-Project/',47,mint,True)
         text(1835,934,'Cui et al.   /   ICLR 2025',32,muted,False,'rm')

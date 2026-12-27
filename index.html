@@ -59,7 +59,7 @@
 <h2>What we found</h2>
 <div class="numbers"><a href="#demo"><strong>5</strong>Restoration tasks</a><a href="#results"><strong>293</strong>Test pairs</a><a href="#lab"><strong>1,014</strong>Recorded runs</a><a href="masks.csv" download><strong>3,042</strong>Decoder masks ↓</a></div>
 <div class="stories">
-<a href="#results"><img src="trace/denoise_25-210088-25/output.png" alt="" loading="lazy"><small>Reproduction ↗</small><strong>Within 0.02 dB on three full test sets</strong><span>Compare our measurements with Table 5.</span></a>
+<a href="#results"><img src="trace/denoise_25-210088-25/output.png" alt="" loading="lazy"><small>Reproduction ↗</small><strong>The largest PSNR gap on the full sets is approximately 0.02 dB</strong><span>Compare our measurements with Table 5.</span></a>
 <a href="#lab"><img loading="lazy" src="trace/scale-0073_0.8_0.16-512/3/spectrum.png" alt=""><small>Model analysis ↗</small><strong>Four bins hold 88.71% of the energy</strong><span>See what changes when we resize the same city view.</span></a>
 <a href="#overlap" id="storyDark"><img loading="lazy" src="trace/enhance-669-0/output.png" alt=""><small>Mixed degradations ↗</small><strong>Added noise costs 15.26 dB in low light</strong><span>Inspect the bowling lanes before and after adding noise.</span></a>
 </div></div></section>
@@ -85,7 +85,7 @@
 <section id="results"><div class="wrap">
 <small>02 &nbsp; / &nbsp; INDEPENDENT EVALUATION</small>
 <h2>How close are we to the paper?</h2>
-<p>On the three full test sets, our mean PSNR is within <strong>0.02 dB</strong> of the published values at the precision shown. The last two rows use subsets, so their differences also reflect which images we tested.</p>
+<p>Across the three full test sets, the largest difference between our mean PSNR and the value reported in Table 5 is <strong>approximately 0.02 dB</strong>. The last two rows use subsets, so their differences also reflect which images we tested.</p>
 <div class="row"><a href="https://arxiv.org/pdf/2403.14614#page=12" target="_blank" rel="noopener">Cui et al. · Table 5 ↗</a><div class="buttons" id="compareMode"></div></div>
 <div id="replica" aria-live="polite"></div>
 <p class="fine" id="compareNote"></p>
