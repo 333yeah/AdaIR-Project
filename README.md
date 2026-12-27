@@ -9,8 +9,10 @@ This is an independent course reproduction of **Cui et al., ICLR 2025**. We used
 ## Explore the experiments
 
 - [Compare restored images](https://qtfyreg23.github.io/AdaIR-Project/#demo) — drag the divider, pinch or scroll to zoom, and inspect matching crops against the clean target.
+- [Read the paper step by step](https://qtfyreg23.github.io/AdaIR-Project/#paper) — see the paper’s Fig. 1 measured again on our pairs, then follow Equations 1–8 with tensor shapes for a training patch or a test image.
 - [Follow the signal](https://qtfyreg23.github.io/AdaIR-Project/#method) — step through six recorded inputs, the frequency split and the spatial and channel gates in decoder block 3.
 - [Compare matched scenes](https://qtfyreg23.github.io/AdaIR-Project/#paired) — inspect rain and noise on 24 identical clean targets, with synchronized dividers and residual spectra.
+- [Find out when the mask opens](https://qtfyreg23.github.io/AdaIR-Project/#emptyMask) — try the radius calculator, the gradient audit, the weight statistics and inference-only interventions.
 - [Explore the frequency lab](https://qtfyreg23.github.io/AdaIR-Project/#lab) — inspect the learned masks or try a separate [browser FFT](https://qtfyreg23.github.io/AdaIR-Project/#fft). The sliders change a grayscale signal experiment. Model predictions are precomputed.
 - [Stress-test the model](https://qtfyreg23.github.io/AdaIR-Project/#tests) — compare seven noise levels, mixed degradations and [four exceptions](https://qtfyreg23.github.io/AdaIR-Project/#limits).
 
@@ -28,9 +30,26 @@ We evaluated 1,794 pairs on an NVIDIA GeForce RTX 5050 Laptop GPU in FP32, one i
 
 Across all five complete test sets, the largest mean PSNR gap from Table 5 was approximately 0.02 dB. The 25 examples in the viewer were selected separately for inspection.
 
+### When does AdaIR’s adaptive frequency mask open?
+
+The [released implementation](https://github.com/c-yn/AdaIR/blob/ccb8b98e49614e07badd0641e5163fa7635c2f02/net/model.py#L297-L325) first divides the **feature** height and width by 128 using integer division. It multiplies the results by predicted factors α and β and truncates again. Both radii must be positive to retain any bins.
+
+- **Training crop.** For a 128 × 128 crop, the three feature sizes are 16, 32 and 64. Each mask is necessarily empty. Integer indexing disconnects the mask generator from the loss along this path. A larger crop can open the mask while leaving that gradient path broken.
+- **Test images.** We ran the mask generator independently on [all 1,794 benchmark inputs](natural-masks.csv). The first two masks stayed empty. Block 3 kept four bins on 125 of 500 SOTS-Outdoor images and eight bins on all 1,111 GoPro frames. It kept none on LOL-v1, BSD68 or Rain100L.
+- **Inference.** [Compare five settings](https://qtfyreg23.github.io/AdaIR-Project/#force) across 8,970 runs with fixed weights. Closing the mask changed all 1,236 naturally open outputs. The 558 naturally closed outputs stayed identical down to every 8-bit RGB value. The paper's Table 7 studies variants trained separately.
+
+For naturally open inputs, closing the mask sometimes helped and sometimes hurt. Differences below use the released prediction for the same image on the same GPU.
+
+| Dataset | Naturally open | Higher / lower PSNR after closure | Mean ΔPSNR (dB) | Mean ΔSSIM |
+| --- | ---: | ---: | ---: | ---: |
+| SOTS-Outdoor | 125 | 81 / 44 | +0.00971 | +0.0000274 |
+| GoPro | 1,111 | 458 / 653 | −0.00298 | −0.0000879 |
+
+[Try the mask calculator](https://qtfyreg23.github.io/AdaIR-Project/#emptyMask) · [Read the gradient and checkpoint checks](https://qtfyreg23.github.io/AdaIR-Project/#audit) · [Reproduce the study](experiments/README.md#frequency-mask-study)
+
 **What changed with resolution?** Across 1,014 instrumented runs, the first two decoder blocks always had empty low-frequency masks. In block 3, 48 masks were nonempty. In a separate [nine-size sweep](https://qtfyreg23.github.io/AdaIR-Project/#denseProbe), both scenes first retained four bins at 512 px. This observation is limited to the tested inputs and checkpoint.
 
-[Per-image scores](per-image.csv) · [Evaluation summary](evaluation.csv) · [Matched pairs](study/pairs.csv) · [Mask records](masks.csv) · [Attention checks](attention.csv) · [Resolution sweep](resolution.csv) · [Stress tests](summary.csv)
+[Per-image scores](per-image.csv) · [Evaluation summary](evaluation.csv) · [Matched pairs](study/pairs.csv) · [Mask records](masks.csv) · [Attention checks](attention.csv) · [Resolution sweep](resolution.csv) · [Stress tests](summary.csv) · [Natural masks](natural-masks.csv) · [Mask interventions](interventions.csv) · [Weight statistics](mask-audit.csv) · [Fig. 1 curves](spectra.csv)
 
 ## Run locally
 
@@ -49,6 +68,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | [index.html](index.html), [site.css](site.css), [project.js](project.js) | Page layout, viewer, metrics and navigation |
 | [insights.js](insights.js), [studio.js](studio.js), [visuals.js](visuals.js) | Paper comparisons, recorded animation, shared scenes and canvas effects |
 | [fft.js](fft.js), [lab.js](lab.js), [tour.js](tour.js) | Fourier transform, trace viewer, resolution plot and film chapters |
+| [explain.js](explain.js), [explain.css](explain.css), [spectra.js](spectra.js), [audit.js](audit.js), [natural-masks.js](natural-masks.js), [interventions.js](interventions.js), [spectra](spectra) | Offline equation walkthrough, Fig. 1 reproduction and mask interventions |
 | [assets](assets), [trace](trace), [study](study), [limits](limits) | Saved images, model recordings, paired data and failure cases |
 | [architecture.drawio](architecture.drawio), [architecture.svg](architecture.svg), [adair.mp4](adair.mp4) | Editable diagram, web figure and original silent film |
 | [experiments](experiments) | Dataset preparation, inference, analysis, page export, film rendering and browser tests |
