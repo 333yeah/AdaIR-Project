@@ -10,6 +10,7 @@ const base = process.env.SITE || 'http://127.0.0.1:8100/';
     p.on('pageerror', (err) => errors.push(err.message));
     p.setDefaultTimeout(60000);
     await p.goto(base + '?lang=zh');
+    assert.match(await p.innerText('#stepText'), /α = \d+\.\d+、β = \d+\.\d+/);
     await p.getByText('增益热力图', { exact: true }).click();
     const tab = (name) => p.click('[data-view="' + name + '"]');
     await p.waitForSelector('#crops canvas');

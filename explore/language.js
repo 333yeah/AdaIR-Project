@@ -314,13 +314,13 @@
       const key = node.data.trim();
       if (Object.hasOwn(labels, key)) node.data = node.data.replace(key, labels[key]);
       else if (node.parentElement?.id === 'stepText') {
-        const nums = key.match(/[0-9.]+(?= |%)/g);
-        if (key.startsWith('The center retains'))
+        const nums = key.match(/\d+(?:\.\d+)?/g);
+        if (key.startsWith('The center retains') && nums?.length === 1)
           node.data =
             '中心保留了 ' +
             nums[0] +
             '% 的频谱能量。剩余区域提供高频引导。两个引导在计算注意力前回到空间域。';
-        if (key.startsWith('AdaIR resizes') && nums?.length >= 5)
+        if (key.startsWith('AdaIR resizes') && nums?.length === 5)
           node.data =
             'AdaIR 调整退化输入的尺寸并投影到 96 个通道。学习到的 α = ' +
             nums[1] +
