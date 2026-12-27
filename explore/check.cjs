@@ -71,11 +71,25 @@ const base = process.env.SITE || 'http://127.0.0.1:8100/';
         await p.waitForSelector('#choices button:enabled');
         assert.equal(await p.innerText('#answer'), '');
         await p.click(i % 2 ? '#tie' : '#choices button:first-child');
-        await p.waitForSelector('#choices button:disabled');
+        await p.waitForSelector('#choices.answered button');
+        assert.equal(await p.locator('#choices .picked').count(), i % 2 ? 0 : 1);
+        if (i === 0) {
+          const pic = p.locator('#choices img').first();
+          assert.equal(await pic.evaluate((im) => getComputedStyle(im).cursor), 'zoom-in');
+          await pic.click();
+          await p.locator('#choices .blindFrame').first().hover({ position: { x: 35, y: 42 } });
+          const origins = await p.locator('#choices img').evaluateAll((imgs) => imgs.map(im => im.style.transformOrigin));
+          assert.equal(origins[0], origins[1]);
+          assert.equal(await p.locator('#choices.zoomed img').count(), 2);
+          await p.click('#choices button:last-child');
+          assert.equal(await p.locator('#choices.zoomed').count(), 0);
+          assert.equal(await p.evaluate(() => answers.length), 1);
+        }
         assert.match(await p.innerText('#answer'), /SSIM/);
         await p.click('#next');
       }
       assert.equal(await p.locator('#score p').count(), 6);
+      assert.equal(await p.locator('#reviewPicks button').count(), 10);
     }
     await tab('fft');
     await p.setInputFiles('#file', 'assets/enhance/669/input.png');

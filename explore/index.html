@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AdaIR · Interactive studio</title>
   <link rel="icon" href="../mark.svg" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=761997cc1b" />
   <header>
     <a href="../index.html"><img src="../mark.svg" width="32" alt="" /> AdaIR ↖</a>
     <nav>
@@ -13,25 +13,33 @@
       <button data-view="fft" data-zh="本地频谱">Local FFT</button>
       <button data-view="talk" data-zh="课堂演示">Present</button>
     </nav>
-    <button id="lang" data-zh="English">中文</button>
     <button id="share" data-zh="分享视图">Share view</button>
+    <button id="lang" type="button">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
+      </svg>
+      <span data-zh="English">中文</span>
+    </button>
   </header>
   <main>
     <p id="message" role="status"></p>
     <section id="map">
       <small>01 &nbsp; / &nbsp; RGB · Δ MAE</small>
       <h1 data-zh="哪些区域得到了改善？">Where does AdaIR help?</h1>
+      <p class="intro" data-zh="绿色表示像素更接近参考图，红色表示误差增大。试着对比改善最大和残留误差最大的两个区域。">Green pixels moved closer to the reference. Red pixels moved further away. Compare the strongest improvement with the largest remaining error.</p>
       <div class="row">
         <select id="sample" aria-label="Sample / 样本"></select>
         <label
           ><span data-zh="叠加强度">Overlay</span> <input id="opacity" type="range" value="70"
         /></label>
+        <button id="best" data-zh="改善最大区域">Biggest gain</button>
         <button id="worst" data-zh="定位误差最大的图块">Highest error tile</button>
         <button id="reset" data-zh="重置选区">Reset region</button>
       </div>
       <div class="layout">
         <div>
           <canvas id="heat" aria-label="Pixel gain / 像素增益"></canvas>
+          <div id="balance" aria-hidden="true"></div>
           <div class="row legend"><b id="better"></b><b id="same"></b><b id="worse"></b></div>
           <p id="pixel"></p>
         </div>
@@ -41,6 +49,7 @@
           </p>
           <div id="crops"></div>
           <p id="region"></p>
+          <div class="insight" id="localGain"></div>
           <p id="edges"></p>
         </aside>
       </div>
@@ -65,11 +74,14 @@
           <option data-zh="复原图与参考图" value="target">Restored vs reference</option>
         </select>
         <button id="restart" data-zh="重新开始">Restart</button><strong id="round"></strong>
+        <progress id="blindProgress" max="10" value="0" aria-label="Answered"></progress>
       </div>
       <div class="pair" id="choices"></div>
       <div class="row">
         <button id="tie" data-zh="难以区分">Can't tell</button
         ><button hidden id="next" data-zh="下一题 →">Next →</button>
+        <button hidden id="inspectPick" data-zh="查看这张图的增益图 ↗">Inspect gain map ↗</button>
+        <span id="blindHint" role="status"></span>
       </div>
       <p id="answer" role="status"></p>
       <div id="score"></div>
@@ -80,7 +92,15 @@
     </section>
     <section id="fft" hidden>
       <small>03 &nbsp; / &nbsp; FFT · 256 × 256</small>
-      <h1 data-zh="探索自己照片的频谱">Explore your own spectrum</h1>
+      <h1 data-zh="噪声和模糊如何改变频谱？">How do noise and blur change the spectrum?</h1>
+      <p class="intro" data-zh="在同一张图上切换噪声和模糊，观察频谱外围的变化。拖动半径，查看中心方框内保留的能量。">Switch between noise and blur on the same image. Watch the outer spectrum, then adjust the radius to change how much energy the center square retains.</p>
+      <div class="row" id="presets">
+        <button id="demoPhoto" data-zh="载入示例">Load example</button>
+        <button data-effect="noise" data-zh="添加噪声">Add noise</button>
+        <button data-effect="blur" data-zh="模糊细节">Blur detail</button>
+        <button data-effect="jpeg" data-zh="JPEG 压缩">Compress JPEG</button>
+        <span id="sourceName"></span>
+      </div>
       <label id="drop"
         ><span data-zh="拖入或选择照片 · 仅在本机处理 · 不运行 AdaIR"
           >Drop or choose a photo · on device only · no AdaIR inference</span
@@ -111,8 +131,8 @@
         ></label>
         <button id="save" data-zh="下载对照图">Save comparison</button>
       </div>
+      <div class="insight" id="bandReadout"><span id="energy"></span><strong id="outside"></strong></div>
       <div id="plots"></div>
-      <p id="energy"></p>
     </section>
     <section id="talk" hidden>
       <small>04 &nbsp; / &nbsp; ADAIR–5D</small>
@@ -128,11 +148,22 @@
         <select id="jump" aria-label="Chapter / 章节"></select>
       </div>
       <h1 id="heading"></h1>
-      <div id="wipe"><img alt="AdaIR" id="after" /><img alt="Input / 输入" id="before" /></div>
+      <div id="wipe">
+        <img alt="AdaIR" id="after" /><img alt="Input / 输入" id="before" />
+        <span id="divider"></span>
+        <span class="side input" data-zh="输入">Input</span><span class="side output">AdaIR</span>
+        <input type="range" id="split" aria-label="Image comparison" value="50" />
+      </div>
+      <div class="row" id="slideTools">
+        <button id="sweep" data-zh="自动对比">Auto sweep</button>
+        <span data-zh="拖动图片分割线查看差异">Drag across the image to compare</span>
+        <button id="inspectSlide" data-zh="查看这张图的增益图 ↗">Inspect gain map ↗</button>
+      </div>
+      <div id="slideStats"></div>
       <p id="note"></p>
     </section>
   </main>
   <script src="../samples.js"></script>
   <script src="../fft.js"></script>
-  <script src="studio.js"></script>
+  <script src="studio.js?v=8e72a3b4f8"></script>
 </html>

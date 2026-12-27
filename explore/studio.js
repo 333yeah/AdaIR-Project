@@ -56,7 +56,7 @@ function errorMessage() {
 // Use original RGB triplets only. Never use thumbnails to compute metrics.
 let selected = Math.max(
   0,
-  SAMPLES.findIndex((s) => s.id === params.get('sample')),
+  SAMPLES.findIndex((s) => s.id === (params.get('sample') || 'GOPR0871_11_00-000076')),
 );
 SAMPLES.forEach((s, i) => el('sample').add(new Option(s.id, i)));
 const heat = el('heat'),
@@ -120,7 +120,7 @@ async function openMap() {
     current = null;
     start = null;
     ctx.clearRect(0, 0, heat.width, heat.height);
-    for (const id of ['crops', 'region', 'edges', 'pixel', 'better', 'same', 'worse'])
+    for (const id of ['crops', 'region', 'edges', 'pixel', 'better', 'same', 'worse', 'balance', 'localGain'])
       el(id).replaceChildren();
     try {
       const images = await Promise.all(['input', 'restored', 'target'].map((k) => imageAt(asset(s, k))));
@@ -145,6 +145,11 @@ async function openMap() {
   ['better', 'same', 'worse'].forEach(
     (id, i) => (el(id).textContent = labels[i] + ' ' + ((100 * counts[i]) / (w * h)).toFixed(1) + '%'),
   );
+  el('balance').replaceChildren(...counts.map(n => {
+    const part = document.createElement('span');
+    part.style.width = (100 * n / (w*h)) + '%';
+    return part;
+  }));
   const mean = (i) => (sizes[i] ? (sums[i] / sizes[i]).toFixed(2) : '—');
   el('edges').textContent =
     t('Mean gain · edges ', '平均增益 · 边缘 ') + mean(1) + t(' / non-edges ', ' / 非边缘 ') + mean(0);
@@ -189,12 +194,21 @@ function draw(preview = false) {
     }
     return sum ? (10 * Math.log10((255 ** 2 * box.w * box.h * 3) / sum)).toFixed(2) : '∞';
   }
+  let total = 0;
+  for (let y = box.y; y < box.y + box.h; y++)
+    for (let x = box.x; x < box.x + box.w; x++) total += current.gain[y*w + x];
+  const delta = total / (box.w*box.h);
+  el('localGain').textContent = t('Selection · RGB error ', '选区 · RGB 误差') +
+    (delta >= 0 ? t('decreased by ', '降低 ') : t('increased by ', '增加 ')) + Math.abs(delta).toFixed(2) + t(' levels on average', ' 个灰度级（平均）');
   el('region').textContent = box.w + ' × ' + box.h + ' · PSNR ' + psnr(a) + ' → ' + psnr(b) + ' dB';
 }
-el('worst').onclick = () => {
+el('worst').onclick = () => findTile('err');
+el('best').onclick = () => findTile('gain');
+function findTile(field) {
   if (!current) return;
-  const { w, h, err } = current;
-  let max = -1;
+  const { w, h } = current;
+  const err = current[field];
+  let max = -Infinity;
   for (let y = 0; y < h; y += 64)
     for (let x = 0; x < w; x += 64) {
       const tw = Math.min(64, w - x),
@@ -282,6 +296,12 @@ async function blind() {
       : t('Which looks more natural?', '哪张更自然？');
   el('round').textContent = Math.min(round + 1, deck.length) + ' / ' + deck.length;
   el('choices').replaceChildren();
+  el('choices').classList.remove('answered', 'zoomed');
+  el('choices').removeAttribute('aria-busy');
+  el('blindHint').textContent = '';
+  el('inspectPick').hidden = true;
+  el('blindProgress').value = answers.length;
+  el('blindProgress').hidden = done;
   el('answer').textContent = '';
   el('score').replaceChildren();
   el('next').hidden = !revealed;
@@ -315,54 +335,130 @@ async function blind() {
             '   ',
         );
       }
+    const review = document.createElement('div');
+    review.id = 'reviewPicks';
+    const heading = document.createElement('h2');
+    heading.textContent = t('Review each choice', '逐题回顾');
+    review.append(heading);
+    answers.forEach(({item,choice}, i) => {
+      const button = document.createElement('button');
+      const label = document.createElement('span');
+      const picked = choice === 'tie' ? t('Tie','难以区分') : choice === 'restored' ? 'AdaIR' : choice === 'target' ? names()[2] : names()[0];
+      label.textContent = (i+1) + ' · ' + taskName(item) + ' · ' + item.id;
+      const detail = document.createElement('strong');
+      detail.textContent = t('Your pick · ','你的选择 · ') + picked + t('   /   Gain map ↗','   /   增益图 ↗');
+      button.append(label,detail);
+      button.onclick = () => inspectSample(item);
+      review.append(button);
+    });
+    el('score').append(review);
     return;
   }
   const { item, restored } = deck[round];
   const keys = [0, 1].map((i) => (i === restored ? 'restored' : el('mode').value));
-  const choose = (choice) => {
-    if (ticket !== trial || revealed) return;
-    answers.push({ item, choice });
-    blind();
-  };
+  const pair = el('choices');
+  pair.setAttribute('aria-busy', 'true');
   el('tie').disabled = true;
+  el('next').hidden = true;
+  el('blindHint').textContent = t('Loading both images…', '正在加载两张图片…');
   try {
     const images = await Promise.all(keys.map((k) => imageAt(asset(item, k))));
     if (ticket !== trial) return;
-    images.forEach((im, i) => {
-      const btn = document.createElement('button'),
-        key = keys[i];
+    pair.setAttribute('aria-busy', 'false');
+    const cards = images.map((im, i) => {
+      const btn = document.createElement('button');
+      const frame = document.createElement('span');
+      const caption = document.createElement('span');
+      frame.className = 'blindFrame';
+      caption.className = 'blindCaption';
+      caption.textContent = i ? 'B' : 'A';
       im.alt = '';
       im.draggable = false;
-      btn.append(im, i ? 'B' : 'A');
-      if (revealed) {
-        const label = key === 'target' ? names()[2] : key === 'input' ? names()[0] : 'AdaIR';
-        btn.append(' · ' + label + (answers[round].choice === key ? ' ✓' : ''));
-      }
-      btn.disabled = revealed;
-      btn.onclick = () => choose(key);
-      el('choices').append(btn);
+      frame.append(im);
+      btn.append(frame, caption);
+      pair.append(btn);
+      return { btn, frame, caption };
     });
-    el('tie').disabled = false;
-    el('tie').onclick = () => choose('tie');
-    if (revealed) {
+    let zoom = false;
+    function position(frame, e) {
+      const r = frame.getBoundingClientRect();
+      const pct = (v) => Math.min(100, Math.max(0, v * 100)) + '%';
+      const x = pct((e.clientX - r.left) / r.width);
+      const y = pct((e.clientY - r.top) / r.height);
+      for (const im of images) im.style.transformOrigin = x + ' ' + y;
+    }
+    function inspect(active) {
+      zoom = active;
+      pair.classList.toggle('zoomed', zoom);
+      for (const {btn} of cards) btn.setAttribute('aria-pressed', String(zoom));
+      el('blindHint').textContent = zoom
+        ? t('Move or drag to compare details. Click again to reset.', '移动或拖动查看细节，再点一次还原。')
+        : t('Click either image to zoom both 3×.', '点击任一图片，同步放大 3 倍。');
+    }
+    function reveal(choice) {
+      pair.classList.add('answered');
+      el('inspectPick').hidden = false;
+      el('inspectPick').onclick = () => inspectSample(item);
+      el('blindProgress').value = answers.length;
+      el('tie').hidden = true;
+      el('next').hidden = false;
+      el('next').textContent = round === deck.length - 1 ? t('See results →','查看结果 →') : t('Next →','下一题 →');
+      cards.forEach(({btn, frame, caption}, i) => {
+        const key = keys[i], chosen = choice === key;
+        const label = key === 'target' ? names()[2] : key === 'input' ? names()[0] : 'AdaIR';
+        caption.textContent = (i ? 'B' : 'A') + ' · ' + label;
+        if (chosen) {
+          btn.classList.add('picked');
+          const badge = document.createElement('span');
+          badge.textContent = t('✓ Your pick', '✓ 你的选择');
+          caption.append(badge);
+        }
+        btn.setAttribute('aria-label', caption.textContent + t(' · Toggle linked zoom', ' · 切换同步放大'));
+        btn.onclick = (e) => {
+          if (!zoom) {
+            if (e.detail) position(frame, e);
+            else for (const im of images) im.style.transformOrigin = 'center';
+          }
+          inspect(!zoom);
+        };
+        frame.onpointermove = (e) => { if (zoom) position(frame, e); };
+      });
+      inspect(false);
       const metric = (k) => item[k + '_psnr_db'].toFixed(2) + ' dB / ' + item[k + '_ssim'].toFixed(4);
       el('answer').textContent =
-        taskName(item) +
-        ' · ' +
-        item.id +
-        ' · PSNR / SSIM · ' +
-        names()[0] +
-        ' ' +
-        metric('input') +
-        ' → AdaIR ' +
-        metric('restored');
+        (choice === 'tie' ? t('No preference · ', '难以区分 · ') : '') +
+        taskName(item) + ' · ' + item.id + ' · PSNR / SSIM · ' +
+        names()[0] + ' ' + metric('input') + ' → AdaIR ' + metric('restored');
+      const next = deck[round + 1];
+      if (next) for (const k of ['restored', el('mode').value]) {
+        const prefetch = new Image();
+        prefetch.fetchPriority = 'low';
+        prefetch.src = asset(next.item, k);
+      }
+    }
+    if (revealed) reveal(answers[round].choice);
+    else {
+      el('blindHint').textContent = ref ? t('Select the reference image.', '请选择参考图。') : t('Select the image you prefer.', '请选择你更喜欢的图片。');
+      const choose = (choice) => {
+        if (ticket !== trial || answers.length !== round) return;
+        answers.push({ item, choice });
+        reveal(choice);
+      };
+      cards.forEach(({btn}, i) => { btn.onclick = () => choose(keys[i]); });
+      el('tie').disabled = false;
+      el('tie').onclick = () => choose('tie');
     }
   } catch {
-    if (ticket === trial) errorMessage();
+    if (ticket === trial) {
+      el('choices').removeAttribute('aria-busy');
+      el('blindHint').textContent = '';
+      errorMessage();
+    }
   }
 }
 el('mode').onchange = el('restart').onclick = restart;
 el('next').onclick = () => {
+  if (answers.length !== round + 1) return;
   round++;
   blind();
 };
@@ -373,6 +469,35 @@ let source,
   generation = 0,
   fileId = 0;
 const noise = Float32Array.from({ length: NN }, () => Math.random() * 2 - 1);
+function inspectSample(item) {
+  selected = SAMPLES.indexOf(item);
+  document.querySelector('[data-view="map"]').click();
+  window.scrollTo(0,0);
+}
+let example = false;
+async function loadExample() {
+  const id = ++fileId;
+  const sample = SAMPLES.find(s => s.id === '210088') || SAMPLES[5];
+  el('sourceName').textContent = t('Loading example…', '正在载入示例…');
+  try {
+    const im = await imageAt(asset(sample,'target'));
+    if (id !== fileId) return;
+    const side = Math.min(im.naturalWidth, im.naturalHeight);
+    source = canvas(N,N);
+    source.getContext('2d').drawImage(im,(im.naturalWidth-side)/2,(im.naturalHeight-side)/2,side,side,0,0,N,N);
+    example = true;
+    el('file').value = '';
+    await processPhoto();
+  } catch {
+    if (id === fileId) el('sourceName').textContent = t('Choose a local photo to begin.', '选择本地照片开始。');
+  }
+}
+el('demoPhoto').onclick = loadExample;
+for (const btn of document.querySelectorAll('[data-effect]')) btn.onclick = () => {
+  el('effect').value = btn.dataset.effect;
+  el('strength').value = btn.dataset.effect === 'jpeg' ? 88 : 45;
+  processPhoto();
+};
 async function readPhoto(file) {
   if (!file) return;
   const id = ++fileId;
@@ -401,6 +526,7 @@ async function readPhoto(file) {
     } finally {
       bitmap.close();
     }
+    example = false;
     processPhoto();
   } catch {
     if (id === fileId)
@@ -433,6 +559,9 @@ async function processPhoto() {
     renderFFT();
     return;
   }
+  el('sourceName').textContent = example ? t('BSD68 · clean reference','BSD68 · 清晰参考图') : t('Local photo','本地照片');
+  for (const btn of document.querySelectorAll('[data-effect]'))
+    btn.setAttribute('aria-pressed',String(btn.dataset.effect === effect));
   const id = ++generation;
   const work = canvas(N, N),
     context = work.getContext('2d');
@@ -483,6 +612,14 @@ function renderFFT() {
   plot(t('Original FFT', '原始频谱'), a.mag, scale);
   plot(t('Modified FFT', '处理后频谱'), b.mag, scale);
   plot(t('High pass · 3×', '高通 · 3 倍'), b.high, 3, 128);
+  for (const c of [...el('plots').querySelectorAll('canvas')].slice(3,5)) {
+    const pen = c.getContext('2d');
+    pen.strokeStyle = '#89ffdf';
+    const side = Math.min(2*r+1,N);
+    pen.strokeRect(N/2-r+.5,N/2-r+.5,Math.max(1,side-1),Math.max(1,side-1));
+  }
+  const outside = part => Number.isFinite(part.share) ? (100*Math.max(0,1-part.share)).toFixed(2)+'%' : '—';
+  el('outside').textContent = t('High-band share · original → modified   ', '高频占比 · 原图 → 处理后   ') + outside(a) + ' → ' + outside(b);
   el('energy').textContent =
     t('Low-band energy (including DC) ', '低频能量占比（含直流） ') +
     (Number.isFinite(b.share) ? (100 * b.share).toFixed(2) + '%' : '—');
@@ -516,6 +653,20 @@ let chapter = 0,
 function slides() {
   return el('route').value === '3' ? [0, 10, 20] : [0, 5, 10, 15, 20];
 }
+function splitAt(value) {
+  el('split').value = value;
+  el('wipe').style.setProperty('--split',value+'%');
+  el('wipe').classList.remove('sweeping');
+  el('sweep').setAttribute('aria-pressed','false');
+}
+el('split').oninput = e => splitAt(e.target.value);
+el('sweep').onclick = () => {
+  if (el('wipe').classList.contains('sweeping')) splitAt(50);
+  else {
+    el('wipe').classList.add('sweeping');
+    el('sweep').setAttribute('aria-pressed','true');
+  }
+};
 function present() {
   const order = slides();
   chapter = Math.min(chapter, order.length - 1);
@@ -523,6 +674,19 @@ function present() {
   el('jump').value = chapter;
   const s = SAMPLES[order[chapter]];
   el('heading').textContent = taskName(s) + ' · ' + s.id;
+  el('inspectSlide').onclick = () => inspectSample(s);
+  const avg = EVALS.find(row => row.task === s.task);
+  const score = (label,value) => {
+    const node = document.createElement('div'), number = document.createElement('strong');
+    number.textContent = value;
+    node.append(label,number);
+    return node;
+  };
+  el('slideStats').replaceChildren(
+    score(t('Image PSNR','单图 PSNR'),s.input_psnr_db.toFixed(2)+' → '+s.restored_psnr_db.toFixed(2)+' dB'),
+    score(t('Image SSIM','单图 SSIM'),s.input_ssim.toFixed(4)+' → '+s.restored_ssim.toFixed(4)),
+    score(t('Test mean','测试集均值')+' · '+avg.n+t(' pairs',' 对'),Number(avg.restored_psnr_db).toFixed(2)+' dB / '+Number(avg.restored_ssim).toFixed(4))
+  );
   el('page').textContent = chapter + 1 + ' / ' + order.length;
   el('before').src = asset(s, 'input');
   el('after').src = asset(s, 'restored');
@@ -533,13 +697,7 @@ function present() {
     dehaze: t('Check distant contrast and the sky.', '观察远景对比度和天空。'),
     deblur: t('Inspect the contours of moving objects.', '观察运动物体的轮廓。'),
   };
-  el('note').textContent =
-    prompts[s.task] +
-    t(' Input → AdaIR · PSNR ', ' 输入 → AdaIR · PSNR ') +
-    s.input_psnr_db.toFixed(2) +
-    ' → ' +
-    s.restored_psnr_db.toFixed(2) +
-    ' dB';
+  el('note').textContent = prompts[s.task];
   el('play').textContent = timer ? t('Pause', '暂停') : t('Play', '自动播放');
 }
 function stop() {
@@ -580,7 +738,7 @@ el('full').onclick = async () => {
   }
 };
 document.onkeydown = (e) => {
-  if (view === 'talk' && e.target.tagName !== 'SELECT' && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+  if (view === 'talk' && !['SELECT','INPUT'].includes(e.target.tagName) && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
     e.preventDefault();
     move(e.key === 'ArrowRight' ? 1 : -1);
   }
@@ -612,7 +770,12 @@ function show() {
   }
   if (view === 'map') openMap();
   if (view === 'blind') deck.length ? blind() : restart();
-  if (view === 'fft') processPhoto();
+  if (view === 'fft') {
+    if (!source) {
+      if (!params.has('effect') && !fileId) el('effect').value = 'noise';
+      loadExample();
+    } else processPhoto();
+  }
   if (view === 'talk') present();
 }
 for (const button of document.querySelectorAll('[data-view]'))
