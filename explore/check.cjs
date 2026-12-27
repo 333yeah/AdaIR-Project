@@ -1,0 +1,95 @@
+// Run against a static HTTP server, from the project root.
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const base = process.env.SITE || 'http://127.0.0.1:8100/';
+(async () => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME });
+  try {
+    const p = await browser.newPage();
+    const errors = [];
+    p.on('pageerror', (err) => errors.push(err.message));
+    p.setDefaultTimeout(60000);
+    await p.goto(base + '?lang=zh');
+    await p.getByText('增益热力图', { exact: true }).click();
+    const tab = (name) => p.click('[data-view="' + name + '"]');
+    await p.waitForSelector('#crops canvas');
+    assert.match(await p.innerText('#better'), /改善/);
+    for (let i = 0; i < 25; i++) {
+      await p.selectOption('#sample', String(i));
+      await p.waitForFunction((i) => current?.item === SAMPLES[i], i);
+      const result = await p.evaluate(() => {
+        box = { x: 0, y: 0, w: current.w, h: current.h };
+        draw();
+        return [
+          document.querySelector('#region').textContent,
+          current.item.restored_psnr_db.toFixed(2),
+          current.counts.reduce((a, b) => a + b),
+          current.w * current.h,
+        ];
+      });
+      assert(result[0].endsWith(result[1] + ' dB'), result.join(' '));
+      assert.equal(result[2], result[3]);
+    }
+    await p.click('#worst');
+    const rect = await p.locator('#heat').boundingBox();
+    await p.mouse.move(rect.x + 20, rect.y + 30);
+    await p.mouse.down();
+    await p.mouse.move(rect.x + 100, rect.y + 110);
+    await p.mouse.up();
+    await p.waitForFunction(() => !start);
+    await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: null }));
+    await p.click('#share');
+    const url = await p.innerText('#message');
+    const read = () => p.evaluate(() => [selected, box]);
+    const expected = await read();
+    await p.goto(url);
+    await p.waitForSelector('#crops canvas');
+    assert.deepEqual(await read(), expected);
+    await tab('blind');
+    for (const mode of ['input', 'target']) {
+      await p.selectOption('#mode', mode);
+      for (let i = 0; i < 10; i++) {
+        await p.waitForSelector('#choices button:enabled');
+        assert.equal(await p.innerText('#answer'), '');
+        await p.click(i % 2 ? '#tie' : '#choices button:first-child');
+        await p.waitForSelector('#choices button:disabled');
+        assert.match(await p.innerText('#answer'), /SSIM/);
+        await p.click('#next');
+      }
+      assert.equal(await p.locator('#score p').count(), 6);
+    }
+    await tab('fft');
+    await p.setInputFiles('#file', 'assets/enhance/669/input.png');
+    await p.waitForSelector('#plots canvas');
+    for (const effect of ['jpeg', 'blur', 'noise', 'none']) {
+      await p.selectOption('#effect', effect);
+      await p.selectOption('#channel', 'R');
+      await p.locator('#radius').fill('128');
+      await p.waitForFunction(() => document.querySelector('#energy').textContent.includes('100.00%'));
+    }
+    const download = p.waitForEvent('download');
+    await p.click('#save');
+    assert.equal((await download).suggestedFilename(), 'frequency.png');
+    await tab('talk');
+    await p.selectOption('#route', '5');
+    await p.locator('#heading').click();
+    await p.keyboard.press('ArrowRight');
+    assert.equal(await p.innerText('#page'), '2 / 5');
+    await p.click('#lang');
+    assert.equal(await p.innerText('#lang'), '中文');
+    for (const width of [320, 390, 1280]) {
+      await p.setViewportSize({ width, height: 800 });
+      for (const view of ['talk', 'blind', 'fft', 'map']) {
+        await tab(view);
+        assert(
+          await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+          view + ' ' + width,
+        );
+      }
+    }
+    assert.deepEqual(errors, []);
+    console.log('Studio checks passed');
+  } finally {
+    await browser.close();
+  }
+})();
