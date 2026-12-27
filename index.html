@@ -11,7 +11,10 @@
 <header><div class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
 <nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#paired">Paired scenes</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
+<div class="headerActions">
 <a class="paper" href="#filmTour">▶ Watch film</a>
+<button type="button" id="language" lang="zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><span>中文</span></button>
+</div>
 <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation">☰</button>
 </div></header>
 <main>
@@ -26,7 +29,6 @@
 <div class="authors"><span>Yuning Cui<sup>1</sup></span> <span>Syed Waqas Zamir<sup>2</sup></span> <span>Salman Khan<sup>3,4</sup></span> <span>Alois Knoll<sup>1</sup></span> <span>Mubarak Shah<sup>5</sup></span> <span>Fahad Shahbaz Khan<sup>3,6</sup></span></div>
 <p>¹ Technical University of Munich · ² Inception Institute of Artificial Intelligence · ³ Mohamed bin Zayed University of Artificial Intelligence · ⁴ Australian National University · ⁵ University of Central Florida · ⁶ Linköping University</p></details>
 <div class="links">
-<a href="explore/index.html">Gain map</a><a href="explore/index.html?view=blind">Blind test</a><a href="explore/index.html?view=fft">Local FFT</a><a href="explore/index.html?view=talk">Present</a><button type="button" id="language" lang="zh-CN">中文</button>
 <a href="https://arxiv.org/pdf/2403.14614" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 3H15L20 8V21H5Z M14 3V9H20M9 13H16M9 17H14"/></svg>Paper</a>
 <a href="https://github.com/c-yn/AdaIR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>Code</a>
 <a href="https://drive.google.com/drive/folders/1x2LN4kWkO3S65jJlH-1INUFiYt8KFzPH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2L22 7V17L12 22L2 17V7ZM12 22V12L2 7M12 12L22 7M7 4.5L17 9.5"/></svg>Weights</a>
@@ -45,6 +47,13 @@
 <div class="readouts"><div><small id="origin"></small><h3 id="subject"></h3></div><div id="quality" aria-live="polite"></div><button id="detailsToggle" aria-expanded="false" aria-controls="patches">Compare crops ＋</button></div>
 <div id="patches" hidden><p>Move across the large image to inspect the same 128 × 128 region in all three originals.</p><div class="crops"><figure><div></div><figcaption>Input</figcaption></figure><figure><div></div><figcaption>AdaIR-5D</figcaption></figure><figure><div></div><figcaption>Ground truth</figcaption></figure></div></div>
 <div class="under"><span>Drag the divider. Scroll or pinch to zoom, then drag to pan. Double-click to reset. Scores cover the full image.</span><button id="follow">Inspect this scene in the lab ↗</button></div>
+<div class="studioLinks" role="group" aria-labelledby="studioTitle">
+<strong id="studioTitle">Interactive studio</strong>
+<a href="explore/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 17.5h7M17.5 14v7"/></svg>Gain map<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="explore/index.html?view=blind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>Blind test<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="explore/index.html?view=fft"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg>Local FFT<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="explore/index.html?view=talk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M10 8l5 2.5-5 2.5z"/></svg>Present<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</div>
 </div></div>
 <section id="filmTour"><div class="wrap">
 <div class="filmTitle"><small>Project film &nbsp; / &nbsp; 01:00</small><a href="adair.mp4" download>Download MP4 ↓</a></div>

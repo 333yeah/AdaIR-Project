@@ -107,6 +107,7 @@
     'One model restores five kinds of image degradation without a task label.':
       '同一个模型无需任务标签，即可处理五类图像退化。',
     'Paper authors & affiliations': '论文作者与机构',
+    'Interactive studio': '交互体验',
     'Gain map': '增益热力图',
     'Blind test': '视觉盲测',
     'Local FFT': '本地频谱',
@@ -329,7 +330,7 @@
     document.documentElement.lang = zh ? 'zh-CN' : 'en';
     if (zh) translate(document.body);
     else restore(document.body);
-    link.textContent = zh ? 'English' : '中文';
+    link.querySelector('span').textContent = zh ? 'English' : '中文';
     link.lang = zh ? 'en' : 'zh-CN';
     if (zh) observer.observe(document.body, { childList: true, subtree: true });
   };

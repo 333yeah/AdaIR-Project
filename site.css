@@ -24,9 +24,9 @@ header .paper{color:#8ef2db}
 .aff summary{color:#a0b4c8;font-size:13px;font-weight:400;display:inline-block}
 .aff summary:after{content:" ＋"}.aff[open] summary:after{content:" −"}.aff p{color:#bbcddd;font-size:14px;margin:10px auto}
 .links{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:23px}
-.links :is(a,#language){font-size:14px;color:#ecf4fd;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#132335dd;border:1px solid #3a5066;border-radius:30px;padding:10px 20px;transition:background .2s}
+.links a{font-size:14px;color:#ecf4fd;display:inline-flex;align-items:center;justify-content:center;gap:9px;background:#132335dd;border:1px solid #3a5066;border-radius:30px;padding:10px 20px;transition:background .2s}
 .links a:first-child{background:#eff7fa;color:#0a1828;border-color:#eff7fa}
-.links :is(a,#language):hover{background:var(--sky);color:var(--deep);text-decoration:none}
+.links a:hover{background:var(--sky);color:var(--deep);text-decoration:none}
 .links svg,.viewer svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .viewer{scroll-margin-top:8px;padding-bottom:46px}
 #tasks{display:flex;justify-content:center;gap:10px;margin:0 0 16px;flex-wrap:wrap}
@@ -92,7 +92,7 @@ nav{display:none}nav.open{position:absolute;display:grid;grid-template-columns:1
 }
 @media(max-width:600px){
 header .wrap{height:56px}.mast{padding:34px 0 27px}.mast h1{font-size:72px}.mast h2{font-size:23px;line-height:1.22}.mast h2 br{display:none}.authors{font-size:13px;line-height:1.6;column-gap:11px;margin:16px auto 7px}
-.links{gap:6px;margin-top:16px}.links :is(a,#language){font-size:12px;padding:8px 10px;gap:4px}.links svg{width:14px;height:14px}
+.links{gap:6px;margin-top:16px}.links a{font-size:12px;padding:8px 10px;gap:4px}.links svg{width:14px;height:14px}
 .kicker{font-size:10px;letter-spacing:1px}
 #tasks button{padding:6px 9px;font-size:13px}#tasks svg{width:15px}#tasks{margin-bottom:10px}
 #stageImg{height:68vw}.tag{top:10px}.tag.left{left:10px}.tag.right{right:10px}
