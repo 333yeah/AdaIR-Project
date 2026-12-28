@@ -122,6 +122,20 @@ python experiments/mask_interventions.py --merge --cache results/a --cache resul
 
 Incomplete, duplicate or incompatible caches stop publication. Use a fresh cache when changing the checkpoint, source, backend, PyTorch version or manifest. Use `--output PATH` to stage files elsewhere. The optional pinned [F32 GGUF copy](https://huggingface.co/cstr/adair-GGUF) requires `gguf` and is used only if the official checkpoint is absent. Keep pilot measurements separate from a CUDA run.
 
+## Per-image results without GPU inference
+
+Open `index.html#gains` on a local server or open `index.html` directly and choose Results. Each bar counts images in a gain interval (restored minus input). Heights scale to the busiest bin in each row. Select a bar to inspect a matching image, then browse individual scores in ascending order. Switching metrics keeps the same image. Filters dim bins without matches and leave each full test set’s histogram, median and positive count intact.
+
+The release contains 1,794 pairs, including 1,111 GoPro frames. The 25 drops include 22 PSNR decreases and 20 SSIM decreases, with 17 in both groups. Only four drops have image comparisons. Another 25 comparisons come from the demo. All filtering, ordering and statistics use unrounded gains.
+
+The site builder runs [export_scores.py](export_scores.py) after copying both evaluation CSVs. Run this check with the Python standard library.
+
+```sh
+python experiments/export_scores.py --check
+```
+
+It checks unique task and image IDs, finite scores, per-image differences, task counts, means and counts of images that improved on both metrics. It also verifies that `scores.js` matches the CSVs. Omit `--check` to regenerate the offline script.
+
 ## Film and tests without GPU inference
 
 The film uses the checked-in images, gate weights and resolution CSV. Rendering uses Windows Segoe UI and FFmpeg from the Windows imageio-ffmpeg wheel. The preview mode writes stills to `results/phase9` and refreshes the cover. Omit `--proof` to render the full MP4.
@@ -132,7 +146,7 @@ python -m pip install --target results/phase9/tools imageio-ffmpeg==0.6.0
 python experiments/film9.py --proof
 ```
 
-Browser checks use Node.js, Playwright, Sharp and Microsoft Edge. The local test opens the checked-in index directly. The two remote tests contact the published site. Change the Edge executable path in the scripts if your installation differs.
+Browser checks use Node.js, Playwright, Sharp and Microsoft Edge. The local test opens the checked-in index directly. The two remote tests contact the published site. For `check_site.cjs`, set `BROWSER_PATH` to a Chromium-based browser or use the defaults (Edge on Windows, Playwright Chromium elsewhere). Install the latter with `npx playwright install chromium` if needed. The separate `review9.cjs` script assumes the original Windows Edge path.
 
 ```powershell
 npm install --no-save --package-lock=false playwright sharp

@@ -11,10 +11,11 @@ This is an independent course reproduction of **Cui et al., ICLR 2025**. We used
 - [Compare restored images](https://qtfyreg23.github.io/AdaIR-Project/#demo) — drag the divider, pinch or scroll to zoom, and inspect matching crops against the clean target.
 - [Read the paper step by step](https://qtfyreg23.github.io/AdaIR-Project/#paper) — see the paper’s Fig. 1 measured again on our pairs, then follow Equations 1–8 with tensor shapes for a training patch or a test image.
 - [Follow the signal](https://qtfyreg23.github.io/AdaIR-Project/#method) — step through six recorded inputs, the frequency split and the spatial and channel gates in decoder block 3.
+- [Inspect individual gains](https://qtfyreg23.github.io/AdaIR-Project/#gains) — switch between PSNR and SSIM, select a histogram bar or browse individual images by test set, score drop or available comparison.
 - [Compare matched scenes](https://qtfyreg23.github.io/AdaIR-Project/#paired) — inspect rain and noise on 24 identical clean targets, with synchronized dividers and residual spectra.
 - [Find out when the mask opens](https://qtfyreg23.github.io/AdaIR-Project/#emptyMask) — try the radius calculator, the gradient audit, the weight statistics and inference-only interventions.
 - [Explore the frequency lab](https://qtfyreg23.github.io/AdaIR-Project/#lab) — inspect the learned masks or try a separate [browser FFT](https://qtfyreg23.github.io/AdaIR-Project/#fft). The sliders change a grayscale signal experiment. Model predictions are precomputed.
-- [Stress-test the model](https://qtfyreg23.github.io/AdaIR-Project/#tests) — compare seven noise levels, mixed degradations and [four exceptions](https://qtfyreg23.github.io/AdaIR-Project/#limits).
+- [Stress-test the model](https://qtfyreg23.github.io/AdaIR-Project/#tests) — compare seven noise levels, mixed degradations and [four illustrated examples of score drops](https://qtfyreg23.github.io/AdaIR-Project/#limits).
 
 ## Results
 
@@ -29,6 +30,12 @@ We evaluated 1,794 pairs on an NVIDIA GeForce RTX 5050 Laptop GPU in FP32, one i
 | GoPro | 1,111 / 1,111 | 28.12 | 28.12 | 0.8572 |
 
 Across all five complete test sets, the largest mean PSNR gap from Table 5 was approximately 0.02 dB. The 25 examples in the viewer were selected separately for inspection.
+
+### Which images lost quality?
+
+Both scores rose on 1,769 of 1,794 pairs. Of the 25 images with at least one drop, 22 lost PSNR, 20 lost SSIM and 17 lost both. For example, on Rain100L `rain-024`, PSNR fell by 0.90 dB while SSIM rose by 0.1027. We compare the restored and degraded images against the same clean target and count changes before rounding.
+
+In Results, **Either score fell** lists all 25 drops. **With image comparisons** lists the 25 demo scenes and four illustrated drops. The other 21 drops have scores only.
 
 ### When does AdaIR’s adaptive frequency mask open?
 
@@ -66,6 +73,7 @@ python -m http.server 8000 --bind 127.0.0.1
 | Files | Purpose |
 | --- | --- |
 | [index.html](index.html), [site.css](site.css), [project.js](project.js) | Page layout, viewer, metrics and navigation |
+| [gains.js](gains.js), [gains.css](gains.css), [scores.js](scores.js) | Per-image histograms, image inspector and offline scores from [per-image.csv](per-image.csv) |
 | [insights.js](insights.js), [studio.js](studio.js), [visuals.js](visuals.js) | Paper comparisons, recorded animation, shared scenes and canvas effects |
 | [fft.js](fft.js), [lab.js](lab.js), [tour.js](tour.js) | Fourier transform, trace viewer, resolution plot and film chapters |
 | [explain.js](explain.js), [explain.css](explain.css), [spectra.js](spectra.js), [audit.js](audit.js), [natural-masks.js](natural-masks.js), [interventions.js](interventions.js), [spectra](spectra) | Offline equation walkthrough, Fig. 1 reproduction and mask interventions |

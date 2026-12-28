@@ -277,8 +277,6 @@
       '按保存的 8 位输出计算 RGB 指标。SOTS-Outdoor 等间隔抽取 100 张图，其他三组使用完整测试集。BSD68 的 σ = 0 为干净输入对照，输入 PSNR 为无穷大，故省略。',
     LIMITATIONS: '局限性',
     'Where restoration falls short': '复原效果欠佳的场景',
-    'Both metrics improved on 1,769 of 1,794 images. Here are four of the 25 exceptions. Look at the missing grid lines behind the subject and the darker buildings in the hazy scenes.':
-      '1,794 张图中有 1,769 张的两项指标均提高。这里展示其余 25 张中的 4 张。请观察主体后方缺失的网格线和雾景中变暗的建筑。',
     'Cite the original paper': '引用原论文',
     'Copy BibTeX': '复制 BibTeX',
     'This is an independent course reproduction of the ICLR 2025 paper by Cui et al. The original authors provided the model and weights. The interactive analyses, diagrams and evaluation on this page were prepared for the course project.':
