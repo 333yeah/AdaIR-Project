@@ -5,14 +5,29 @@
 <script defer src="explore/language.js?v=d909c315a8"></script>
 <meta name="description" content="Explore AdaIR-5D across five image restoration tasks with paired examples, decoder traces, interactive Fourier analysis and independent experiments.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css?v=0e1bd497fd">
-<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css?v=aebb1c5ed6">
-<link rel="stylesheet" href="explain.css">
+<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css?v=c1dc6288af">
+<link rel="stylesheet" href="explain.css?v=2d5372d529">
 <link rel="stylesheet" href="gains.css">
 <style>.headerActions,#language{display:flex;align-items:center;white-space:nowrap}#language{appearance:none;gap:6px}</style></head><body id="top">
 <a class="skip" href="#demo">Skip to interactive results</a>
 <header><div class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
-<nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#paired">Paired scenes</a><a href="#emptyMask" data-zh="掩码研究">Masks</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
+<nav id="nav">
+<a href="#demo" data-zh="演示">Demo</a>
+<a href="#filmTour" data-zh="视频">Film</a>
+<a href="#overview" data-zh="发现">Findings</a>
+<a href="#method" data-zh="方法">Method</a>
+<a href="#results" data-zh="结果">Results</a>
+<a href="#gains" data-zh="逐图增益">Gains</a>
+<a href="#limits" data-zh="失败案例">Failures</a>
+<a href="#paired" data-zh="同场景对比">Paired scenes</a>
+<a href="#tests" data-zh="压力测试">Stress tests</a>
+<a href="#emptyMask" data-zh="掩码研究">Masks</a>
+<a href="#lab" data-zh="频域实验室">Frequency Lab</a>
+<a href="#traces" data-zh="解码器">Decoder</a>
+<a href="#fft" data-zh="FFT">FFT</a>
+<a href="#citation" data-zh="引用">Citation</a>
+</nav>
 <div class="headerActions">
 <a class="paper" href="#filmTour">▶ Watch film</a>
 <button type="button" id="language" lang="zh-CN"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><span>中文</span></button>
@@ -44,6 +59,7 @@
 </div>
 </div></div>
 <div class="wrap viewer" id="demo" aria-label="Interactive restoration comparison">
+<small class="chapter" data-zh="01 / 交互演示">01 &nbsp; / &nbsp; Interactive demo</small>
 <div id="tasks" role="group" aria-label="Restoration task"></div>
 <div id="screen">
 <div id="stageImg"><img id="cleaned" alt="AdaIR result" fetchpriority="high"><div id="inputClip"><img id="degraded" alt="Degraded image" fetchpriority="high"></div><div id="bar"><b>‹ ›</b></div><input type="range" id="wipe" aria-label="Before and after divider" min="0" max="1000" value="475">
@@ -58,7 +74,7 @@
 <div class="under"><span>Drag the divider. Scroll or pinch to zoom, then drag to pan. Double-click to reset. Scores cover the full image.</span><button id="follow">Inspect this scene in the lab ↗</button></div>
 </div></div>
 <section id="filmTour"><div class="wrap">
-<div class="filmTitle"><small>Project film &nbsp; / &nbsp; 01:00</small><a href="adair.mp4" download>Download MP4 ↓</a></div>
+<div class="filmTitle"><small class="chapter" data-zh="02 / 项目视频 · 01:00">02 &nbsp; / &nbsp; Project film · 01:00</small><a href="adair.mp4" download>Download MP4 ↓</a></div>
 <h2>Five restorations in one minute</h2>
 <div class="cinema">
 <video id="reel" controls playsinline preload="none" poster="film-cover.jpg" aria-label="AdaIR results and experiments, silent with English text" aria-describedby="filmNote" src="adair.mp4"><a href="adair.mp4">Open the video</a></video>
@@ -68,7 +84,7 @@
 <details><summary>Read the film summary</summary><p>The same AdaIR-5D checkpoint removes haze, brightens a dark room, suppresses rain and noise, and reduces motion blur. On a shared vase photograph, the rain residual has directional bands while the noise residual is diffuse. In the 512 px city crop, just four frequency bins hold 88.71% of the projected energy. The high branch weights locations and the low branch weights channels. On LOL-v1, adding noise reduces mean restored PSNR from 23.00 to 7.74 dB. The main evaluation covers 1,794 pairs across five complete test sets.</p></details>
 </div></section>
 <section id="overview"><div class="wrap">
-<small>Independent experiments</small>
+<small class="chapter" data-zh="03 / 核心发现">03 &nbsp; / &nbsp; Findings</small>
 <h2>What we found</h2>
 <a class="lead" href="#emptyMask"><small data-zh="补充实验 · 探索掩码 ↓">Supplementary study &nbsp; / &nbsp; Explore the mask ↓</small><strong data-zh="相同的模型，为什么裁剪尺寸会改变频率选择？">Same model, different crops. Which frequencies survive?</strong><span data-zh="从 128 × 128 训练裁剪开始，逐层查看掩码何时开启。">Start with a 128 × 128 training patch and see when the low-frequency mask opens in each block.</span></a>
 <div class="numbers"><a href="#demo"><strong>5</strong>Restoration tasks</a><a href="#results"><strong>1,794</strong>Test pairs</a><a href="#lab"><strong>1,014</strong>Recorded runs</a><a href="masks.csv" download><strong>3,042</strong>Decoder masks ↓</a></div>
@@ -78,7 +94,7 @@
 <a href="#overlap" id="storyDark"><img loading="lazy" src="trace/enhance-669-0/output.png" alt=""><small>Mixed degradations ↗</small><strong>Added noise costs 15.26 dB in low light</strong><span>Inspect the bowling lanes before and after adding noise.</span></a>
 </div></div></section>
 <section id="method"><div class="wrap">
-<small>01 &nbsp; / &nbsp; METHOD</small>
+<small class="chapter" data-zh="04 / 模型方法">04 &nbsp; / &nbsp; Method</small>
 <div class="abstract"><h2>One model for five kinds of damage.</h2>
 <div><p>A rainy street and a dim room call for different corrections. AdaIR takes a single RGB image without a task label. It uses the image’s frequency content to guide a Transformer as it reconstructs details at three scales.</p>
 <p>Each adaptive frequency learning block (AFLB) splits a projection of the original input into low and high bands. The two branches exchange spatial and channel information before feeding it back into the decoder.</p></div></div>
@@ -154,7 +170,7 @@
 <div class="row"><a href="architecture.svg" target="_blank">Open SVG ↗</a><a href="architecture.drawio" download>Editable diagram ↓</a></div></details>
 </div></section>
 <section id="results"><div class="wrap">
-<small>02 &nbsp; / &nbsp; INDEPENDENT EVALUATION</small>
+<small class="chapter" data-zh="05 / 独立评测">05 &nbsp; / &nbsp; Independent evaluation</small>
 <h2>How close are we to the paper?</h2>
 <p>Across all five test sets, the largest difference between our mean PSNR and the value reported in Table 5 is <strong>approximately 0.02 dB</strong>.</p>
 <div class="row"><a href="https://arxiv.org/pdf/2403.14614#page=12" target="_blank" rel="noopener">Cui et al. · Table 5 ↗</a><div class="buttons" id="compareMode"></div></div>
@@ -165,7 +181,11 @@
 <div class="row"><div class="buttons" id="tableMode"></div><a href="per-image.csv" download>Per-image data ↓</a></div>
 <div class="scroll"><table id="bench"><thead></thead><tbody></tbody></table></div>
 <p class="fine">Select a task to open the demo. We evaluated every pair in LOL-v1, BSD68 (σ = 25), Rain100L, SOTS-Outdoor and GoPro.</p>
+<details><summary>Evaluation protocol and limitations</summary>
+<p>We center-cropped each image to multiples of 16, used FP32 with a batch size of one, and calculated image-wise RGB PSNR and SSIM on rounded 8-bit results. Timing covers synchronized GPU forward passes only. Peak allocation is measured by PyTorch. Different resolutions make runtime comparisons task-specific.</p>
+<p>The viewer uses saved predictions. Only the Paper column comes from Table 5. Noise draws, preprocessing and evaluation code can affect agreement. For each image we use the corresponding clean target, including for the synthetic noise experiments.</p><a href="evaluation.csv" download>Evaluation summary ↓</a></details>
 <div id="gains" role="region" aria-labelledby="gainTitle">
+<small class="chapter" data-zh="06 / 逐图增益">06 &nbsp; / &nbsp; Per-image gains</small>
 <div class="row"><h3 id="gainTitle" data-zh="哪些图像的质量下降了？">Which images lost quality?</h3>
 <div class="buttons" id="gainMode" role="group" aria-label="Gain metric">
 <button data-metric="psnr_db" aria-pressed="true">PSNR (dB)</button>
@@ -199,12 +219,13 @@
 <p class="fine" id="gainAvailability"></p>
 </div>
 </div></div>
-<details><summary>Evaluation protocol and limitations</summary>
-<p>We center-cropped each image to multiples of 16, used FP32 with a batch size of one, and calculated image-wise RGB PSNR and SSIM on rounded 8-bit results. Timing covers synchronized GPU forward passes only. Peak allocation is measured by PyTorch. Different resolutions make runtime comparisons task-specific.</p>
-<p>The viewer uses saved predictions. Only the Paper column comes from Table 5. Noise draws, preprocessing and evaluation code can affect agreement. For each image we use the corresponding clean target, including for the synthetic noise experiments.</p><a href="evaluation.csv" download>Evaluation summary ↓</a></details>
+<a href="#limits" data-zh="查看 4 个失败案例 ↓">View four failure cases ↓</a>
 </div></section>
+<section id="limits"><div class="wrap"><div class="row"><small class="chapter" data-zh="07 / 失败案例">07 &nbsp; / &nbsp; Failure cases</small><a href="#gains" data-zh="返回逐图增益 ↑">Back to per-image gains ↑</a></div>
+<h2>Where restoration falls short</h2><p><span id="gainExamples"></span> <span data-zh="请观察主体后方缺失的网格线和雾景中变暗的建筑。">Look at the missing grid lines behind the subject and the darker buildings in the hazy scenes.</span></p>
+<div class="buttons" id="failureTabs"></div><div class="triplet" id="failure"></div><p class="fine" id="failureText"></p></div></section>
 <section id="paired"><div class="wrap">
-<small>Paired experiment &nbsp; / &nbsp; BSD68 × Rain100L</small>
+<small class="chapter" data-zh="08 / 同场景实验 · BSD68 × Rain100L">08 &nbsp; / &nbsp; Paired experiment · BSD68 × Rain100L</small>
 <h2>One photograph, two degradations</h2>
 <p>We found 24 distinct clean images shared by both test sets. Compare Gaussian noise (σ = 25) and synthetic rain on exactly the same pixels. Both sets of results use the same AdaIR-5D weights.</p>
 <div class="row"><div class="row"><button id="pairPrev" aria-label="Previous matched scene">←</button><select id="matchScene" aria-label="Matched scene"></select><button id="pairNext" aria-label="Next matched scene">→</button></div><div class="buttons" id="pairMode"></div></div>
@@ -216,8 +237,9 @@
 <div class="scroll"><table><thead><tr><th>Degradation</th><th>Input PSNR</th><th>Output PSNR</th><th>Input SSIM</th><th>Output SSIM</th></tr></thead><tbody id="matchedScores"></tbody></table></div>
 <p class="fine">We compared the clean RGB arrays after cropping and removed one duplicate, keeping rain-003 over rain-004. Scores are image-wise means over 24 unique targets. PSNR is in dB. Rain and noise have different starting severities, so these scores do not rank task difficulty.</p></details>
 </div></section>
+<!--STRESS_TESTS-->
 <section id="emptyMask"><div class="wrap">
-<small data-zh="补充实验 · 频率选择">Study &nbsp; / &nbsp; Frequency selection</small>
+<small class="chapter" data-zh="10 / 频率选择研究">10 &nbsp; / &nbsp; Frequency selection</small>
 <h2 data-zh="AdaIR 的自适应频率掩码何时开启？">When Does AdaIR’s Adaptive Frequency Mask Open?</h2>
 <p class="lede" data-zh="官方代码默认使用 128 × 128 训练裁剪。三层特征图边长分别为 16、32、64，整除 128 后掩码半径均为零。图像变大后，两个方向的半径都至少为 1 时，掩码才会开启。">On the default 128 × 128 training crop, the feature maps have sides of 16, 32 and 64. Integer division by 128 gives zero in every block. Larger images can open a mask when both radii reach at least one bin.</p>
 <div id="radius">
@@ -282,7 +304,7 @@
 <a href="interventions.csv" download data-zh="下载逐图干预记录 ↓">Per-image interventions ↓</a>
 </details>
 </div></section>
-<section id="lab"><div class="wrap"><small>03 &nbsp; / &nbsp; FREQUENCY LAB</small>
+<section id="lab"><div class="wrap"><small class="chapter" data-zh="11 / 频域实验室">11 &nbsp; / &nbsp; Frequency Lab</small>
 <h2>When does the mask become empty?</h2>
 <div class="maskSummary"><div><p>Across 1,014 runs, the first two decoder blocks always produced empty low-frequency masks. Only 48 runs retained any low frequencies in the third block.</p>
 <p class="fine">Each run records three blocks. Runs include repeated scenes under different conditions. An empty mask can still yield a nonzero attention output. <a href="#traces">Inspect the decoder ↓</a> · <a href="#emptyMask" data-zh="估算掩码半径 ↑">Estimate the radii ↑</a></p></div>
@@ -305,10 +327,8 @@
 <p id="sourceNote"></p>
 <div class="hero"><div class="intro">
 <!--EXPERIMENTS-->
-<section id="limits"><div class="wrap"><small>LIMITATIONS</small>
-<h2>Where restoration falls short</h2><p><span id="gainExamples"></span> <span data-zh="请观察主体后方缺失的网格线和雾景中变暗的建筑。">Look at the missing grid lines behind the subject and the darker buildings in the hazy scenes.</span></p>
-<div class="buttons" id="failureTabs"></div><div class="triplet" id="failure"></div><p class="fine" id="failureText"></p></div></section>
-<section id="citation"><div class="wrap"><div class="row"><h2>Cite the original paper</h2><button id="copy">Copy BibTeX</button></div>
+<section id="citation"><div class="wrap"><small class="chapter" data-zh="14 / 引用与资源">14 &nbsp; / &nbsp; Citation and resources</small>
+<div class="row"><h2>Cite the original paper</h2><button id="copy">Copy BibTeX</button></div>
 <pre id="bib">@inproceedings{cui2025adair,
   title = {Ada{IR}: Adaptive All-in-One Image Restoration via Frequency Mining and Modulation},
   author = {Yuning Cui and Syed Waqas Zamir and Salman Khan and Alois Knoll and Mubarak Shah and Fahad Shahbaz Khan},

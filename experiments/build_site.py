@@ -55,16 +55,18 @@ lab=lab.replace('<img src="trace/', '<img loading="lazy" src="trace/')
 put('lab.js',lab)
 html=read(L/'index.html')
 detail=html[html.index('<div class="choices">'):html.index('<section id="method">')]
-detail=detail.replace('01 &nbsp; / &nbsp; RECORDED MODEL FEATURES','MODEL TRACES').replace('02 &nbsp; / &nbsp; INTERACTIVE SIGNAL EXPERIMENT','FREQUENCY LAB &nbsp; / &nbsp; 02').replace('03 &nbsp; / &nbsp; SUPPLEMENTARY EXPERIMENTS','ROBUSTNESS STUDY')
+detail=detail.replace('<small>01 &nbsp; / &nbsp; RECORDED MODEL FEATURES</small>', '<small class="chapter" data-zh="12 / 解码器特征">12 &nbsp; / &nbsp; Decoder features</small>')
+detail=detail.replace('<small>02 &nbsp; / &nbsp; INTERACTIVE SIGNAL EXPERIMENT</small>', '<small class="chapter" data-zh="13 / 傅里叶分析">13 &nbsp; / &nbsp; Fourier analysis</small>')
+detail=detail.replace('<small>03 &nbsp; / &nbsp; SUPPLEMENTARY EXPERIMENTS</small>', '<small class="chapter" data-zh="09 / 鲁棒性研究">09 &nbsp; / &nbsp; Robustness study</small>')
 detail=detail.replace('id="output"','id="output" loading="lazy"').replace('id="input"','id="input" loading="lazy"')
 detail=detail.replace('Split a photograph into two bands','Separate structure from detail')
 detail=detail.replace('The remaining plotted sets use all test images.', 'BSD68, Rain100L and LOL-v1 use their full test sets.')
 detail=detail.replace('<div class="grid four">\n<figure><canvas id="gray"', '<div class="row fftSource"><label>Input for this experiment<select id="fftScene"></select></label><a href="#lab">View model trace ↑</a></div><div class="grid four">\n<figure><canvas id="gray"')
-detail=detail.replace('<section id="traces">','</section><section id="traces">')
+detail=detail.replace('<section id="traces">','</div></section>\n<section id="traces">')
 detail=detail.replace('Select a noise level to inspect the restored scene above.', 'Select a noise level to compare the same photograph below. The curve shows dataset means.').replace('<h3>When degradations overlap</h3>', '''<div class="row"><label>BSD68 example<select id="noisyScene"></select></label><button id="inspectNoise">Inspect this input in the lab ↗</button></div>
 <div class="triplet" id="noisePreview"></div>
 <h3>When degradations overlap</h3>''')
-detail=detail.replace('href="#lab">View model trace','href="#traces">View model trace').replace('<h3>When degradations overlap','<h3 id="overlap">When degradations overlap').replace('ROBUSTNESS STUDY','04 &nbsp; / &nbsp; ROBUSTNESS STUDY')
+detail=detail.replace('href="#lab">View model trace','href="#traces">View model trace').replace('<h3>When degradations overlap','<h3 id="overlap">When degradations overlap')
 detail=detail.replace('FFT · retained in mint','Drag the spectrum to resize the mask')
 header=read(R/'experiments/site.html')
 masks=rows(L.parent/'masks.csv')
@@ -75,5 +77,8 @@ for stage in '123':
     assert len(part)==1014 and n==(48 if stage=='3' else 0)
     counts+=f'<div>AFLB {stage}<meter min="0" max="{len(part)}" value="{n}"></meter><b>{n} / {len(part):,}</b></div>'
 header=header.replace('<!--MASK_COUNTS-->',counts)
-put('index.html',header.replace('<!--EXPERIMENTS-->',detail))
+# The lab export ends with the stress tests. Place them before the mask study.
+split = detail.index('<section id="tests">')
+header = header.replace('<!--STRESS_TESTS-->', detail[split:].rstrip())
+put('index.html', header.replace('<!--EXPERIMENTS-->', detail[:split].rstrip()))
 print('Built',len(samples),'restoration triplets,',len(data['cases']),'trace cases and',len(fails),'limitations.')

@@ -12,10 +12,11 @@ This is an independent course reproduction of **Cui et al., ICLR 2025**. We used
 - [Read the paper step by step](https://qtfyreg23.github.io/AdaIR-Project/#paper) — see the paper’s Fig. 1 measured again on our pairs, then follow Equations 1–8 with tensor shapes for a training patch or a test image.
 - [Follow the signal](https://qtfyreg23.github.io/AdaIR-Project/#method) — step through six recorded inputs, the frequency split and the spatial and channel gates in decoder block 3.
 - [Inspect individual gains](https://qtfyreg23.github.io/AdaIR-Project/#gains) — switch between PSNR and SSIM, select a histogram bar or browse individual images by test set, score drop or available comparison.
+- [Inspect four failure cases](https://qtfyreg23.github.io/AdaIR-Project/#limits) — compare the input, restoration and clean target for four of the 25 images with a score drop.
 - [Compare matched scenes](https://qtfyreg23.github.io/AdaIR-Project/#paired) — inspect rain and noise on 24 identical clean targets, with synchronized dividers and residual spectra.
+- [Stress-test the model](https://qtfyreg23.github.io/AdaIR-Project/#tests) — compare seven noise levels and mixed degradations.
 - [Find out when the mask opens](https://qtfyreg23.github.io/AdaIR-Project/#emptyMask) — try the radius calculator, the gradient audit, the weight statistics and inference-only interventions.
 - [Explore the frequency lab](https://qtfyreg23.github.io/AdaIR-Project/#lab) — inspect the learned masks or try a separate [browser FFT](https://qtfyreg23.github.io/AdaIR-Project/#fft). The sliders change a grayscale signal experiment. Model predictions are precomputed.
-- [Stress-test the model](https://qtfyreg23.github.io/AdaIR-Project/#tests) — compare seven noise levels, mixed degradations and [four illustrated examples of score drops](https://qtfyreg23.github.io/AdaIR-Project/#limits).
 
 ## Results
 

@@ -11,10 +11,14 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8').replaceAll('
 const html = read('index.html');
 const template = read('experiments/site.html');
 const labStart = '<div class="hero"><div class="intro">\n';
-const labEnd = '<section id="limits">';
+const labEnd = '<section id="citation">';
+const stress = html.slice(html.indexOf('<section id="tests">'), html.indexOf('<section id="emptyMask">'));
 const body = html.slice(html.indexOf(labStart) + labStart.length, html.indexOf(labEnd));
 const meters = html.match(/<small>Nonempty masks per block<\/small>(.*)<\/div><\/div>/)[1];
-assert.equal(template.replace('<!--MASK_COUNTS-->', meters).replace('<!--EXPERIMENTS-->\n', () => body), html);
+const rendered = template.replace('<!--MASK_COUNTS-->', meters)
+  .replace('<!--STRESS_TESTS-->\n', () => stress)
+  .replace('<!--EXPERIMENTS-->\n', () => body);
+assert(rendered === html, 'Generated index.html differs from site.html');
 assert(!/^(?:<<<<<<<|=======|>>>>>>>)/m.test(html));
 
 async function main(){
@@ -38,6 +42,12 @@ async function main(){
       await section.screenshot({path:path.join(output, name+'.png')});
     };
     await page.goto(pathToFileURL(path.join(root, 'index.html')).href);
+    const chapters = ['demo','filmTour','overview','method','results','gains','limits',
+      'paired','tests','emptyMask','lab','traces','fft','citation'];
+    assert.deepEqual(await page.locator('#nav a').evaluateAll(links => links.map(a => a.hash.slice(1))), chapters);
+    assert.deepEqual(await page.locator('.chapter').evaluateAll(labels => labels.map(label =>
+      [label.closest('[id]').id, label.textContent.slice(0,2)])),
+      chapters.map((id,i) => [id, String(i+1).padStart(2,'0')]));
     assert.equal(await page.locator('.studyFold[open]').count(), 0);
     assert.equal(await page.locator('#nav a[href="#emptyMask"]').count(), 1);
     assert.match(await page.innerText('#results h3'), /1,794/);
