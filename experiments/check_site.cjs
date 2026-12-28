@@ -270,7 +270,10 @@ if(!live||await p.locator('#gains').count()){
   assert(await p.isHidden('#gainLink'));
   assert.equal(await p.locator('#gainPreview img').count(),0);
   await p.selectOption('#gainScope','drops');
-  const shared=p.locator('.gain-bin:enabled:not([data-matches="1"])').first();
+  const bars=p.locator('#gainPlot .gain-bin');
+  const bin=await bars.evaluateAll(nodes=>nodes.findIndex(b=>Number(b.dataset.matches)>1));
+  assert(bin>=0,'Expected multiple drops in at least one bin');
+  const shared=bars.nth(bin);
   await shared.click();
   const first=await p.inputValue('#gainImage');
   await shared.click();
