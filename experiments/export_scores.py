@@ -62,7 +62,7 @@ def export_scores(root=ROOT, check=False):
         if not path.is_file() or path.read_text(encoding='utf-8') != script:
             raise SystemExit('Missing or stale scores.js. Run python3 experiments/export_scores.py')
     else:
-        path.write_text(script, encoding='utf-8')
+        path.write_text(script, encoding='utf-8', newline='\n')
     print('Verified' if check else 'Exported', len(scores), 'image scores in scores.js')
 
 

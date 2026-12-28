@@ -2,16 +2,21 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AdaIR — Adaptive All-in-One Image Restoration | ICLR 2025</title>
+<script defer src="explore/language.js?v=d909c315a8"></script>
 <meta name="description" content="Explore AdaIR-5D across five image restoration tasks with paired examples, decoder traces, interactive Fourier analysis and independent experiments.">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="site.css?v=0e1bd497fd">
+<link rel="stylesheet" href="insights.css"><link rel="stylesheet" href="studio.css?v=aebb1c5ed6">
+<link rel="stylesheet" href="explain.css">
 <link rel="stylesheet" href="gains.css">
-</head><body id="top">
+<style>.headerActions,#language{display:flex;align-items:center;white-space:nowrap}#language{appearance:none;gap:6px}</style></head><body id="top">
 <a class="skip" href="#demo">Skip to interactive results</a>
 <header><div class="wrap">
 <a class="brand" href="#top"><img src="mark.svg" alt="">AdaIR</a>
-<nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#paired">Paired scenes</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
+<nav id="nav"><a href="#demo">Demo</a><a href="#overview">Findings</a><a href="#method">Method</a><a href="#results">Results</a><a href="#paired">Paired scenes</a><a href="#emptyMask" data-zh="掩码研究">Masks</a><a href="#lab">Frequency Lab</a><a href="#tests">Stress tests</a><a href="#citation">Citation</a></nav>
+<div class="headerActions">
 <a class="paper" href="#filmTour">▶ Watch film</a>
+<button type="button" id="language" lang="zh-CN"><svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg><span>中文</span></button>
+</div>
 <button id="menu" aria-expanded="false" aria-controls="nav" aria-label="Toggle navigation">☰</button>
 </div></header>
 <main>
@@ -30,7 +35,14 @@
 <a href="https://github.com/c-yn/AdaIR" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M8 6L2 12L8 18M16 6L22 12L16 18M14 3L10 21"/></svg>Code</a>
 <a href="https://drive.google.com/drive/folders/1x2LN4kWkO3S65jJlH-1INUFiYt8KFzPH" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 2L22 7V17L12 22L2 17V7ZM12 22V12L2 7M12 12L22 7M7 4.5L17 9.5"/></svg>Weights</a>
 <a href="#citation"><svg viewBox="0 0 24 24"><path d="M4 15H10V8H4V15Q4 19 8 19M14 15H20V8H14V15Q14 19 18 19"/></svg>BibTeX</a>
-</div></div></div>
+</div>
+<div class="studioLinks" role="group" aria-label="Interactive studio">
+<a href="explore/index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 17.5h7M17.5 14v7"/></svg>Gain map<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="explore/index.html?view=blind"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -2 22 12Q12 26 2 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/></svg>Blind test<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="explore/index.html?view=fft"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12h4l3-9 5 18 3-9h5"/></svg>Local FFT<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+<a href="explore/index.html?view=talk"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 4h20M4 4v13h16V4M12 17v4M8 21h8M10 8l5 2.5-5 2.5z"/></svg>Present<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</div>
+</div></div>
 <div class="wrap viewer" id="demo" aria-label="Interactive restoration comparison">
 <div id="tasks" role="group" aria-label="Restoration task"></div>
 <div id="screen">
@@ -53,14 +65,15 @@
 <div id="chapters" aria-label="Jump to a chapter"></div>
 </div>
 <p class="fine" id="filmNote">Silent film with English captions. Wipes compare saved predictions with degraded inputs. Some views are cropped for framing. Scores use the full evaluated frames.</p>
-<details><summary>Read the film summary</summary><p>The same AdaIR-5D checkpoint removes haze, brightens a dark room, suppresses rain and noise, and reduces motion blur. On a shared vase photograph, the rain residual has directional bands while the noise residual is diffuse. In the 512 px city crop, just four frequency bins hold 88.71% of the projected energy. The high branch weights locations and the low branch weights channels. On LOL-v1, adding noise reduces mean restored PSNR from 23.00 to 7.74 dB. The main evaluation covers 293 pairs, including two sampled datasets.</p></details>
+<details><summary>Read the film summary</summary><p>The same AdaIR-5D checkpoint removes haze, brightens a dark room, suppresses rain and noise, and reduces motion blur. On a shared vase photograph, the rain residual has directional bands while the noise residual is diffuse. In the 512 px city crop, just four frequency bins hold 88.71% of the projected energy. The high branch weights locations and the low branch weights channels. On LOL-v1, adding noise reduces mean restored PSNR from 23.00 to 7.74 dB. The main evaluation covers 1,794 pairs across five complete test sets.</p></details>
 </div></section>
 <section id="overview"><div class="wrap">
 <small>Independent experiments</small>
 <h2>What we found</h2>
-<div class="numbers"><a href="#demo"><strong>5</strong>Restoration tasks</a><a href="#results"><strong>293</strong>Test pairs</a><a href="#lab"><strong>1,014</strong>Recorded runs</a><a href="masks.csv" download><strong>3,042</strong>Decoder masks ↓</a></div>
+<a class="lead" href="#emptyMask"><small data-zh="补充实验 · 探索掩码 ↓">Supplementary study &nbsp; / &nbsp; Explore the mask ↓</small><strong data-zh="相同的模型，为什么裁剪尺寸会改变频率选择？">Same model, different crops. Which frequencies survive?</strong><span data-zh="从 128 × 128 训练裁剪开始，逐层查看掩码何时开启。">Start with a 128 × 128 training patch and see when the low-frequency mask opens in each block.</span></a>
+<div class="numbers"><a href="#demo"><strong>5</strong>Restoration tasks</a><a href="#results"><strong>1,794</strong>Test pairs</a><a href="#lab"><strong>1,014</strong>Recorded runs</a><a href="masks.csv" download><strong>3,042</strong>Decoder masks ↓</a></div>
 <div class="stories">
-<a href="#results"><img src="trace/denoise_25-210088-25/output.png" alt="" loading="lazy"><small>Reproduction ↗</small><strong>Within 0.02 dB on three full test sets</strong><span>Compare our measurements with Table 5.</span></a>
+<a href="#results"><img src="trace/denoise_25-210088-25/output.png" alt="" loading="lazy"><small>Reproduction ↗</small><strong>The largest PSNR gap across all five test sets is approximately 0.02 dB</strong><span>Compare our measurements with Table 5.</span></a>
 <a href="#lab"><img loading="lazy" src="trace/scale-0073_0.8_0.16-512/3/spectrum.png" alt=""><small>Model analysis ↗</small><strong>Four bins hold 88.71% of the energy</strong><span>See what changes when we resize the same city view.</span></a>
 <a href="#overlap" id="storyDark"><img loading="lazy" src="trace/enhance-669-0/output.png" alt=""><small>Mixed degradations ↗</small><strong>Added noise costs 15.26 dB in low light</strong><span>Inspect the bowling lanes before and after adding noise.</span></a>
 </div></div></section>
@@ -69,6 +82,63 @@
 <div class="abstract"><h2>One model for five kinds of damage.</h2>
 <div><p>A rainy street and a dim room call for different corrections. AdaIR takes a single RGB image without a task label. It uses the image’s frequency content to guide a Transformer as it reconstructs details at three scales.</p>
 <p>Each adaptive frequency learning block (AFLB) splits a projection of the original input into low and high bands. The two branches exchange spatial and channel information before feeding it back into the decoder.</p></div></div>
+<div class="explainer" id="paper">
+<small data-zh="论文图 1 · 残差频谱">Figure 1 &nbsp; / &nbsp; Residual spectra</small>
+<h3 data-zh="不同退化在频谱上留下什么痕迹？">Where does each degradation leave its mark?</h3>
+<p data-zh="用干净图像减去退化图像，得到残差。低光和雾的残差能量大多集中在频谱中心，噪声则分散在各个频率。切换曲线，看看扩大中心频带会保留多少能量。">Subtract the degraded image from the clean target. Most of the residual energy in low light and haze sits near the center of the spectrum. Noise spreads across frequencies. Switch views to see how much energy a wider band captures.</p>
+<div class="studySource" id="fig1Source"></div>
+<div class="chartCard">
+<div class="row"><div class="buttons" id="fig1Mode"></div><a href="spectra.csv" download data-zh="下载曲线数据 ↓">Curve data ↓</a></div>
+<div class="spectraGrid"><div class="plot" id="fig1Plot"></div><div id="fig1Thumbs"></div></div>
+<p class="fine" id="fig1Note"></p>
+</div>
+<details class="studyFold" id="spectraTable"><summary data-zh="查看各任务的半能量带宽与测量方法">Half-energy bandwidth by task and measurement method</summary>
+<div class="scroll dataTable text"><table id="fig1Table"></table></div>
+<p data-zh="对每对图像在 0–1 范围内逐 RGB 通道做差，做未归一化的二维 FFT，把零频移到中心。频带沿高和宽各占比例 t。图中以 tH 表示带宽，在原分辨率上计算，无需缩放频谱。">We subtract each RGB channel on a 0–1 scale, run an unnormalized 2D FFT and center zero frequency. The band spans a fraction t of each axis. We label its height tH and measure it at native resolution.</p>
+<p data-zh="每幅图分别计算频带内平均对数幅度和能量占比 Σ|F|²，再对同一任务的图像取均值。半能量带宽取每幅图首次达到 50% 的采样带宽的中位数。每张缩略图仅代表一个示例。论文未给出归一化与通道处理细节，比较时应关注曲线趋势。">For each pair we measure the mean log amplitude in the band and its share of total energy Σ|F|². We average these curves by task. Half-energy bandwidth is the median of the first sampled widths that reach 50% for each image. Each thumbnail shows one example. The paper leaves normalization and channel handling unspecified, so compare trends.</p>
+</details>
+</div>
+<details class="explainer studyFold" id="equations"><summary data-zh="拆解 AFLB · 式 1–8 与张量形状">Inside an AFLB · Equations 1–8 and tensor shapes</summary>
+<p data-zh="查看输入尺寸如何影响特征图和掩码。首步展示全部三个模块，后续形状针对 AFLB 3。α、β 采用独立频域实验的均值。">Change the input size to follow its effect on features and masks. Step 1 covers all blocks. Subsequent shapes use AFLB 3 and the mean α and β from the separate frequency study.</p>
+<div class="row"><div class="buttons" id="eqSize"></div><span class="verdict" id="eqNote" aria-live="polite"></span></div>
+<!-- KaTeX 0.19.3 pre-rendered MathML. The TeX source is preserved in each annotation. -->
+<ol class="steps">
+<li><div><h4 data-zh="定位三个模块">Locate the three blocks</h4><p data-zh="三个模块依次位于潜在特征层、解码器第 3 级和第 2 级之后。每个模块有四个注意力头。">The three blocks follow the latent stage, decoder level 3 and decoder level 2. Each has four attention heads.</p></div>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msup><mi>X</mi><mrow><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo></mrow></msup><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><msub><mi>C</mi><mi>i</mi></msub><mo>×</mo><mfrac><mi>H</mi><msub><mi>s</mi><mi>i</mi></msub></mfrac><mo>×</mo><mfrac><mi>W</mi><msub><mi>s</mi><mi>i</mi></msub></mfrac></mrow></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo stretchy="false">(</mo><msub><mi>C</mi><mi>i</mi></msub><mo separator="true">,</mo><msub><mi>s</mi><mi>i</mi></msub><mo stretchy="false">)</mo><mo>∈</mo><mo stretchy="false">{</mo><mo stretchy="false">(</mo><mn>384</mn><mo separator="true">,</mo><mn>8</mn><mo stretchy="false">)</mo><mo separator="true">,</mo><mtext> </mtext><mo stretchy="false">(</mo><mn>192</mn><mo separator="true">,</mo><mn>4</mn><mo stretchy="false">)</mo><mo separator="true">,</mo><mtext> </mtext><mo stretchy="false">(</mo><mn>96</mn><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo><mo stretchy="false">}</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}X^{(i)}\in\mathbb{R}^{C_i\times\frac{H}{s_i}\times\frac{W}{s_i}}\\ (C_i,s_i)\in\{(384,8),\,(192,4),\,(96,2)\}\end{gathered}</annotation></semantics></math></span></div>
+<div class="shape" data-shape="blocks"></div></li>
+<li><div><h4 data-zh="投影退化图像">Project the degraded image</h4><p data-zh="先把 RGB 输入调整到特征图尺寸，再投影到 C 个通道。此后 H 和 W 均指特征图的高和宽。">The block resizes the RGB input to the feature map and projects it to C channels. H and W now refer to the feature map.</p></div>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">v</mi></mrow><mrow><mn>3</mn><mo>×</mo><mn>3</mn></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">z</mi><mi mathvariant="normal">e</mi></mrow><mo stretchy="false">(</mo><mi>I</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>C</mi><mo>×</mo><mi>H</mi><mo>×</mo><mi>W</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P=\mathrm{Conv}_{3\times3}\big(\mathrm{Resize}(I)\big)\in\mathbb{R}^{C\times H\times W}</annotation></semantics></math></span></div>
+<div class="shape" data-shape="project"></div></li>
+<li><div><h4 data-zh="预测频带大小 · 式 1">Predict the band size · Eq. 1</h4><p data-zh="全局平均池化后，经 rate_conv 中两个 1 × 1 卷积层得到竖直系数 α 和水平系数 β。">Global average pooling and two 1 × 1 convolutions in rate_conv yield a vertical factor α and a horizontal factor β.</p></div>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo stretchy="false">[</mo><mi>α</mi><mo separator="true">,</mo><mi>β</mi><mo stretchy="false">]</mo><mo>=</mo><mi>σ</mi><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">(</mo><msub><mi>W</mi><mn>2</mn></msub><mtext> </mtext><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">E</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">U</mi></mrow><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mi>W</mi><mn>1</mn></msub><mtext> </mtext><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mo fence="false" stretchy="true" minsize="1.8em" maxsize="1.8em">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>W</mi><mn>1</mn></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mfrac><mi>C</mi><mn>8</mn></mfrac><mo>×</mo><mi>C</mi></mrow></msup><mo separator="true">,</mo><mspace width="2em"/><msub><mi>W</mi><mn>2</mn></msub><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mn>2</mn><mo>×</mo><mfrac><mi>C</mi><mn>8</mn></mfrac></mrow></msup></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}[\alpha,\beta]=\sigma\Big(W_2\,\mathrm{GELU}\big(W_1\,\mathrm{GAP}(P)\big)\Big)\\ W_1\in\mathbb{R}^{\frac{C}{8}\times C},\qquad W_2\in\mathbb{R}^{2\times\frac{C}{8}}\end{gathered}</annotation></semantics></math></span></div>
+<div class="shape" data-shape="factors"></div></li>
+<li><div><h4 data-zh="划分低频掩码">Cut the low-frequency mask</h4><p data-zh="论文采用半径 αH/k 和 βW/k，k = 128。代码做了两次向下取整。所有通道共用一个以零频为中心、上界不包含在内的矩形。">The paper uses half-sizes αH/k and βW/k with k = 128. The code rounds down twice. All channels share a centered rectangle with exclusive upper bounds.</p></div>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>r</mi><mi>h</mi></msub><mo>=</mo><mo stretchy="false">⌊</mo><mo stretchy="false">⌊</mo><mi>H</mi><mi mathvariant="normal">/</mi><mi>k</mi><mo stretchy="false">⌋</mo><mi>α</mi><mo stretchy="false">⌋</mo><mo separator="true">,</mo><mspace width="1em"/><msub><mi>r</mi><mi>w</mi></msub><mo>=</mo><mo stretchy="false">⌊</mo><mo stretchy="false">⌊</mo><mi>W</mi><mi mathvariant="normal">/</mi><mi>k</mi><mo stretchy="false">⌋</mo><mi>β</mi><mo stretchy="false">⌋</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>I</mi><mi>h</mi></msub><mo>=</mo><mo stretchy="false">[</mo><mi>H</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo>−</mo><msub><mi>r</mi><mi>h</mi></msub><mo separator="true">,</mo><mtext> </mtext><mi>H</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo>+</mo><msub><mi>r</mi><mi>h</mi></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>I</mi><mi>w</mi></msub><mo>=</mo><mo stretchy="false">[</mo><mi>W</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo>−</mo><msub><mi>r</mi><mi>w</mi></msub><mo separator="true">,</mo><mtext> </mtext><mi>W</mi><mi mathvariant="normal">/</mi><mn>2</mn><mo>+</mo><msub><mi>r</mi><mi>w</mi></msub><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>M</mi><mi>l</mi></msub><mo stretchy="false">[</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi><mo stretchy="false">]</mo><mo>=</mo><mn>1</mn><mtext>  </mtext><mo>⟺</mo><mtext>  </mtext><mo stretchy="false">(</mo><mi>u</mi><mo separator="true">,</mo><mi>v</mi><mo stretchy="false">)</mo><mo>∈</mo><msub><mi>I</mi><mi>h</mi></msub><mo>×</mo><msub><mi>I</mi><mi>w</mi></msub></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}r_h=\lfloor\lfloor H/k \rfloor\alpha\rfloor,\quad r_w=\lfloor\lfloor W/k\rfloor\beta\rfloor\\ I_h=[H/2-r_h,\, H/2+r_h)\\ I_w=[W/2-r_w,\, W/2+r_w)\\ M_l[u,v]=1\iff (u,v)\in I_h\times I_w\end{gathered}</annotation></semantics></math></span></div>
+<div class="shape" data-shape="mask"></div></li>
+<li><div><h4 data-zh="拆分频谱 · 式 4">Split the spectrum · Eq. 4</h4><p data-zh="先把零频移到中心。半开矩形可能破坏共轭对称性，代码取各频带逆变换结果的幅值。">The shift centers zero frequency. The half-open rectangle can break conjugate symmetry, so the code takes the magnitude of each inverse transform.</p></div>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>F</mi><mo>=</mo><mi mathvariant="script">S</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mi mathvariant="script">F</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>P</mi><mi>l</mi></msub><mo>=</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∣</mo><msup><mi mathvariant="script">F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi mathvariant="script">S</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><msub><mi>M</mi><mi>l</mi></msub><mo>⊙</mo><mi>F</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∣</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>P</mi><mi>h</mi></msub><mo>=</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∣</mo><msup><mi mathvariant="script">F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi mathvariant="script">S</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>M</mi><mi>l</mi></msub><mo stretchy="false">)</mo><mo>⊙</mo><mi>F</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∣</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}F=\mathcal{S}\big(\mathcal{F}(P)\big)\\ P_l=\big|\mathcal{F}^{-1}\mathcal{S}^{-1}(M_l\odot F)\big|\\ P_h=\big|\mathcal{F}^{-1}\mathcal{S}^{-1}\big((1-M_l)\odot F\big)\big|\end{gathered}</annotation></semantics></math></span></div>
+<div class="shape" data-shape="split"></div></li>
+<li><div><h4 data-zh="提取频带特征 · 式 2–3">Mine each band · Eqs. 2–3</h4><p data-zh="两个频带分别查询解码器特征。注意力头数为 h 时，每张注意力图有 C/h 行和 C/h 列。Q 和 K 沿空间维做 L2 归一化。">Each band queries decoder features. With h heads, each attention map has C/h rows and columns. Q and K are L2-normalized along the spatial dimension.</p></div>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mo>∗</mo></msub><mo>=</mo><msub><mi>W</mi><mi>o</mi></msub><mtext> </mtext><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mi>τ</mi><mtext> </mtext><msub><mover accent="true"><mi>Q</mi><mo>ˉ</mo></mover><mo>∗</mo></msub><msup><mover accent="true"><mi>K</mi><mo>ˉ</mo></mover><mi mathvariant="normal">⊤</mi></msup><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mi>V</mi><mo separator="true">,</mo><mspace width="2em"/><mo>∗</mo><mo>∈</mo><mo stretchy="false">{</mo><mi>l</mi><mo separator="true">,</mo><mi>h</mi><mo stretchy="false">}</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>Q</mi><mo>∗</mo></msub><mo>=</mo><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">W</mi></mrow><mo stretchy="false">(</mo><msub><mi>W</mi><mi>q</mi></msub><msub><mi>P</mi><mo>∗</mo></msub><mo stretchy="false">)</mo><mo separator="true">,</mo><mspace width="2em"/><mo stretchy="false">[</mo><mi>K</mi><mo separator="true">;</mo><mi>V</mi><mo stretchy="false">]</mo><mo>=</mo><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">W</mi></mrow><mo stretchy="false">(</mo><msub><mi>W</mi><mrow><mi>k</mi><mi>v</mi></mrow></msub><mi>X</mi><mo stretchy="false">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}\hat X_\ast=W_o\,\mathrm{softmax}\big(\tau\,\bar Q_\ast\bar K^{\top}\big)V,\qquad \ast\in\{l,h\}\\ Q_\ast=\mathrm{DW}(W_qP_\ast),\qquad [K;V]=\mathrm{DW}(W_{kv}X)\end{gathered}</annotation></semantics></math></span></div>
+<div class="shape" data-shape="mine"></div></li>
+<li><div><h4 data-zh="交换信息 · 式 5–8">Exchange information · Eqs. 5–8</h4><p data-zh="高频支路给低频支路提供空间权重，低频支路给高频支路提供通道权重。">The high band supplies spatial weights to the low band. The low band supplies channel weights to the high band.</p></div>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>A</mi><mrow><mi>H</mi><mo>→</mo><mi>L</mi></mrow></msub><mo>=</mo><mi>σ</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">v</mi></mrow><mrow><mn>7</mn><mo>×</mo><mn>7</mn></mrow></msub><mo stretchy="false">[</mo><mtext> </mtext><msub><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi></mrow><mi>c</mi></msub><mtext> </mtext><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mi>h</mi></msub><mo separator="true">;</mo><mtext> </mtext><msub><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow><mi>c</mi></msub><mtext> </mtext><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mi>h</mi></msub><mtext> </mtext><mo stretchy="false">]</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>A</mi><mrow><mi>L</mi><mo>→</mo><mi>H</mi></mrow></msub><mo>=</mo><mi>σ</mi><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">P</mi></mrow><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">A</mi><mi mathvariant="normal">P</mi></mrow><mtext> </mtext><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mi>l</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">L</mi><mi mathvariant="normal">P</mi></mrow><mo stretchy="false">(</mo><mrow><mi mathvariant="normal">G</mi><mi mathvariant="normal">M</mi><mi mathvariant="normal">P</mi></mrow><mtext> </mtext><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mi>l</mi></msub><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>X</mi><mi>m</mi></msub><mo>=</mo><msub><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">v</mi></mrow><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mi>l</mi></msub><mo>⊙</mo><msub><mi>A</mi><mrow><mi>H</mi><mo>→</mo><mi>L</mi></mrow></msub><mo>+</mo><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mi>h</mi></msub><mo>⊙</mo><msub><mi>A</mi><mrow><mi>L</mi><mo>→</mo><mi>H</mi></mrow></msub><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}A_{H\to L}=\sigma\big(\mathrm{Conv}_{7\times7}[\,\mathrm{mean}_c\,\hat X_h;\ \mathrm{max}_c\,\hat X_h\,]\big)\\ A_{L\to H}=\sigma\big(\mathrm{MLP}(\mathrm{GAP}\,\hat X_l)+\mathrm{MLP}(\mathrm{GMP}\,\hat X_l)\big)\\ X_m=\mathrm{Conv}_{1\times1}\big(\hat X_l\odot A_{H\to L}+\hat X_h\odot A_{L\to H}\big)\end{gathered}</annotation></semantics></math></span></div>
+<div class="shape" data-shape="modulate"></div></li>
+<li><div><h4 data-zh="融合进解码器">Merge into the decoder</h4><p data-zh="解码器特征查询融合后的频带。每通道的 γ 和 η 初始值分别为 0 和 1，因此模块起始时直接输出 X。">Decoder features query the combined bands. The per-channel scales γ and η start at zero and one, so the block initially passes X through unchanged.</p></div>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>Y</mi><mo>=</mo><mi>γ</mi><mo>⊙</mo><mrow><mi mathvariant="normal">C</mi><mi mathvariant="normal">A</mi></mrow><mo stretchy="false">(</mo><mi>X</mi><mo separator="true">,</mo><mtext> </mtext><msub><mi>X</mi><mi>m</mi></msub><mo stretchy="false">)</mo><mo>+</mo><mi>η</mi><mo>⊙</mo><mi>X</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>γ</mi><mo separator="true">,</mo><mi>η</mi><mo>∈</mo><msup><mi mathvariant="double-struck">R</mi><mrow><mi>C</mi><mo>×</mo><mn>1</mn><mo>×</mo><mn>1</mn></mrow></msup><mo separator="true">,</mo><mspace width="2em"/><msub><mi>γ</mi><mn>0</mn></msub><mo>=</mo><mn mathvariant="bold">0</mn><mo separator="true">,</mo><mtext>  </mtext><msub><mi>η</mi><mn>0</mn></msub><mo>=</mo><mn mathvariant="bold">1</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}Y=\gamma\odot\mathrm{CA}(X,\,X_m)+\eta\odot X\\ \gamma,\eta\in\mathbb{R}^{C\times1\times1},\qquad \gamma_0=\mathbf{0},\ \ \eta_0=\mathbf{1}\end{gathered}</annotation></semantics></math></span></div>
+<div class="shape" data-shape="merge"></div></li>
+</ol>
+<div class="derive"><small data-zh="推导 · 默认 128 × 128 训练裁剪">Derivation &nbsp; / &nbsp; Default 128 × 128 crop</small>
+<h4 data-zh="低频引导为零，注意力仍能传递信息">Attention can pass decoder features through a zero query</h4>
+<p data-zh="三个模块的特征图边长最大为 64，式中第一次整除就得到 0。">The largest feature map has a side of 64. The first integer division already gives zero.</p>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mi>H</mi><mo>=</mo><mi>W</mi><mo>≤</mo><mn>64</mn><mo>&lt;</mo><mi>k</mi><mo>⇒</mo><mo stretchy="false">⌊</mo><mi>H</mi><mi mathvariant="normal">/</mi><mi>k</mi><mo stretchy="false">⌋</mo><mo>=</mo><mn>0</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>⇒</mo><msub><mi>r</mi><mi>h</mi></msub><mo>=</mo><msub><mi>r</mi><mi>w</mi></msub><mo>=</mo><mn>0</mn><mo>⇒</mo><msub><mi>M</mi><mi>l</mi></msub><mo>=</mo><mn mathvariant="bold">0</mn></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered} H=W\le64&lt;k\Rightarrow \lfloor H/k\rfloor=0\\ \Rightarrow r_h=r_w=0\Rightarrow M_l=\mathbf{0} \end{gathered}</annotation></semantics></math></span></div>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>P</mi><mi>l</mi></msub><mo>=</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∣</mo><msup><mi mathvariant="script">F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><msup><mi mathvariant="script">S</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">(</mo><mn mathvariant="bold">0</mn><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∣</mo><mo>=</mo><mn mathvariant="bold">0</mn></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>P</mi><mi>h</mi></msub><mo>=</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∣</mo><msup><mi mathvariant="script">F</mi><mrow><mo>−</mo><mn>1</mn></mrow></msup><mi mathvariant="script">F</mi><mo stretchy="false">(</mo><mi>P</mi><mo stretchy="false">)</mo><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">∣</mo><mo>=</mo><mi mathvariant="normal">∣</mi><mi>P</mi><mi mathvariant="normal">∣</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}P_l=\big|\mathcal{F}^{-1}\mathcal{S}^{-1}(\mathbf{0})\big|=\mathbf{0}\\ P_h=\big|\mathcal{F}^{-1}\mathcal{F}(P)\big|=|P|\end{gathered}</annotation></semantics></math></span></div>
+<p data-zh="在无偏置的查询投影中，零查询使每个注意力头的权重均匀分布。低频支路仍能对解码器的值通道求平均。">With bias-free query projections, a zero query gives uniform attention. Each head can still average the decoder’s value channels.</p>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mtable rowspacing="0.25em" columnalign="center" columnspacing="0em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><msub><mi>Q</mi><mi>l</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">D</mi><mi mathvariant="normal">W</mi></mrow><mo stretchy="false">(</mo><msub><mi>W</mi><mi>q</mi></msub><mtext> </mtext><mn mathvariant="bold">0</mn><mo stretchy="false">)</mo><mo>=</mo><mn mathvariant="bold">0</mn><mtext> </mtext><mo>⇒</mo><mtext> </mtext><mrow><mi mathvariant="normal">s</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">f</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">x</mi></mrow><mo stretchy="false">(</mo><mn mathvariant="bold">0</mn><mo stretchy="false">)</mo><mo>=</mo><mstyle scriptlevel="0" displaystyle="false"><mfrac><mi>h</mi><mi>C</mi></mfrac></mstyle><mtext> </mtext><msup><mn mathvariant="bold">11</mn><mi mathvariant="normal">⊤</mi></msup></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="true"><mrow><mo>⇒</mo><mtext> </mtext><msub><mover accent="true"><mi>X</mi><mo>^</mo></mover><mi>l</mi></msub><mo>=</mo><msub><mi>W</mi><mi>o</mi></msub><mtext> </mtext><mstyle scriptlevel="0" displaystyle="false"><mfrac><mi>h</mi><mi>C</mi></mfrac></mstyle><mtext> </mtext><msup><mn mathvariant="bold">11</mn><mi mathvariant="normal">⊤</mi></msup><mi>V</mi></mrow></mstyle></mtd></mtr></mtable><annotation encoding="application/x-tex">\begin{gathered}Q_l=\mathrm{DW}(W_q\,\mathbf{0})=\mathbf{0}\ \Rightarrow\ \mathrm{softmax}(\mathbf{0})=\tfrac{h}{C}\,\mathbf{1}\mathbf{1}^{\top}\\ \Rightarrow\ \hat X_l=W_o\,\tfrac{h}{C}\,\mathbf{1}\mathbf{1}^{\top}V\end{gathered}</annotation></semantics></math></span></div>
+<p data-zh="整数切片使损失与掩码预测层之间的这条计算路径断开。PyTorch 报告梯度缺失，和计算得到全零梯度不同。">Integer indexing breaks the path from the loss to the mask predictor. PyTorch reports a missing gradient, distinct from a tensor of zeros.</p>
+<div class="eq"><span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">(</mo><msub><mi>W</mi><mn>1</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">g</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow><mo stretchy="false">(</mo><msub><mi>W</mi><mn>2</mn></msub><mo stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">N</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">e</mi></mrow></mrow><annotation encoding="application/x-tex">\mathrm{grad}(W_1)=\mathrm{grad}(W_2)=\mathrm{None}</annotation></semantics></math></span></div>
+<a href="https://github.com/c-yn/AdaIR/blob/ccb8b98e49614e07badd0641e5163fa7635c2f02/net/model.py#L297-L325" target="_blank" rel="noopener" data-zh="查看官方实现 ccb8b98 ↗">View official code ccb8b98 ↗</a> &nbsp; <a href="#emptyMask" data-zh="试用掩码计算器 ↓">Try the mask calculator ↓</a>
+</div></details>
 <div class="studio">
 <div class="row"><div><small>RECORDED WALKTHROUGH &nbsp; / &nbsp; AFLB 3</small><h3>Follow the signal</h3></div><select id="walkScene" aria-label="Recorded scene"></select></div>
 <div class="row"><div id="methodSteps" class="buttons"></div><button id="playSteps">▶ Play steps</button></div>
@@ -86,29 +156,33 @@
 <section id="results"><div class="wrap">
 <small>02 &nbsp; / &nbsp; INDEPENDENT EVALUATION</small>
 <h2>How close are we to the paper?</h2>
-<p>On the three full test sets, our mean PSNR is within <strong>0.02 dB</strong> of the published values at the precision shown. The last two rows use subsets, so their differences also reflect which images we tested.</p>
+<p>Across all five test sets, the largest difference between our mean PSNR and the value reported in Table 5 is <strong>approximately 0.02 dB</strong>.</p>
 <div class="row"><a href="https://arxiv.org/pdf/2403.14614#page=12" target="_blank" rel="noopener">Cui et al. · Table 5 ↗</a><div class="buttons" id="compareMode"></div></div>
 <div id="replica" aria-live="polite"></div>
 <p class="fine" id="compareNote"></p>
-<h3>What changed across 293 pairs?</h3>
+<h3>What changed across 1,794 pairs?</h3>
 <p>We ran the authors’ five-task checkpoint on one RTX 5050 Laptop GPU. Compare the degraded inputs with the restored outputs below. The five scenes in each demo are a curated subset.</p>
 <div class="row"><div class="buttons" id="tableMode"></div><a href="per-image.csv" download>Per-image data ↓</a></div>
 <div class="scroll"><table id="bench"><thead></thead><tbody></tbody></table></div>
-<p class="fine">Select a task to open the demo. We used all of LOL-v1, BSD68 (σ = 25) and Rain100L, plus evenly spaced samples from SOTS-Outdoor (100 of 500) and GoPro (10 of 1,111).</p>
+<p class="fine">Select a task to open the demo. We evaluated every pair in LOL-v1, BSD68 (σ = 25), Rain100L, SOTS-Outdoor and GoPro.</p>
 <div id="gains" role="region" aria-labelledby="gainTitle">
-<div class="row"><h3 id="gainTitle">Which images lost quality?</h3>
+<div class="row"><h3 id="gainTitle" data-zh="哪些图像的质量下降了？">Which images lost quality?</h3>
 <div class="buttons" id="gainMode" role="group" aria-label="Gain metric">
 <button data-metric="psnr_db" aria-pressed="true">PSNR (dB)</button>
 <button data-metric="ssim" aria-pressed="false">SSIM</button>
 </div></div>
-<p>PSNR fell on four images. SSIM also fell on three, but rose on <strong>rain-024</strong>. Switch metrics to follow the same image, or select another dot to inspect its scores.</p>
+<p id="gainSummary"></p>
 <div class="gain-layout">
 <div class="gain-figure">
 <div id="gainPlot"></div>
-<p class="fine">Each dot represents one image. Gain is the restored score minus the input score. Dots left of zero indicate a drop. Filtering dims other images. Each row still shows the median gain and count of positive gains for all tested images in that set.</p>
+<div class="gain-legend">
+<span class="loss" data-zh="下降">Decrease</span><span data-zh="提升">Increase</span><span class="current" data-zh="选中图像所在区间">Selected bin</span>
+</div>
+<p class="fine" id="gainBinInfo"></p>
+<p class="fine" data-zh="增益为复原分数减去输入分数。各行按本行最高柱缩放。点击柱形查看匹配的图像。筛选会淡化未匹配的区间，各行统计仍覆盖整个测试集。">Gain is the restored score minus the input score. Each row scales to its tallest bar. Select a bar to inspect a matching image. Filters dim bins with no matches. Row statistics cover the full test set.</p>
 </div>
 <div class="gain-inspector">
-<label>Browse images<select id="gainScope"></select></label>
+<label for="gainScope" data-zh="浏览图像">Browse images</label><select id="gainScope"></select>
 <div class="row"><label for="gainImage" id="gainOrder">Image</label><span id="gainRank"></span></div>
 <div class="gain-picker">
 <button id="gainPrev" aria-label="Previous image by gain"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M13 4l-6 6 6 6"/></svg></button>
@@ -117,11 +191,12 @@
 </div>
 <div aria-live="polite" aria-atomic="true">
 <strong id="gainSet"></strong>
-<table aria-label="Selected image scores"><thead><tr><th>Metric</th><th>Input</th><th>AdaIR</th><th>Gain</th></tr></thead>
+<table aria-label="Selected image scores"><thead><tr><th data-zh="指标">Metric</th><th data-zh="输入">Input</th><th>AdaIR</th><th data-zh="增益">Gain</th></tr></thead>
 <tbody id="gainScores"></tbody></table>
 </div>
 <div id="gainPreview"></div>
-<a id="gainLink" hidden></a><span id="gainMissing" class="fine" hidden>No image comparison in the demo or limitations gallery.</span>
+<a id="gainLink" hidden></a><span id="gainMissing" class="fine" data-zh="此样本只有分数，未保存对照图。" hidden>Scores only. No comparison images were saved for this sample.</span>
+<p class="fine" id="gainAvailability"></p>
 </div>
 </div></div>
 <details><summary>Evaluation protocol and limitations</summary>
@@ -141,10 +216,76 @@
 <div class="scroll"><table><thead><tr><th>Degradation</th><th>Input PSNR</th><th>Output PSNR</th><th>Input SSIM</th><th>Output SSIM</th></tr></thead><tbody id="matchedScores"></tbody></table></div>
 <p class="fine">We compared the clean RGB arrays after cropping and removed one duplicate, keeping rain-003 over rain-004. Scores are image-wise means over 24 unique targets. PSNR is in dB. Rain and noise have different starting severities, so these scores do not rank task difficulty.</p></details>
 </div></section>
+<section id="emptyMask"><div class="wrap">
+<small data-zh="补充实验 · 频率选择">Study &nbsp; / &nbsp; Frequency selection</small>
+<h2 data-zh="AdaIR 的自适应频率掩码何时开启？">When Does AdaIR’s Adaptive Frequency Mask Open?</h2>
+<p class="lede" data-zh="官方代码默认使用 128 × 128 训练裁剪。三层特征图边长分别为 16、32、64，整除 128 后掩码半径均为零。图像变大后，两个方向的半径都至少为 1 时，掩码才会开启。">On the default 128 × 128 training crop, the feature maps have sides of 16, 32 and 64. Integer division by 128 gives zero in every block. Larger images can open a mask when both radii reach at least one bin.</p>
+<div id="radius">
+<div class="radiusInputs">
+<h3 data-zh="试试不同的输入尺寸">Try a different input size</h3>
+<div class="buttons" id="radiusPresets"></div>
+<div class="calcInputs">
+<label><span data-zh="宽度">Width</span><input id="calcW" type="number" inputmode="numeric" min="16" max="8192" value="512"></label>
+<label><span data-zh="高度">Height</span><input id="calcH" type="number" inputmode="numeric" min="16" max="8192" value="512"></label>
+<output id="calcCrop" for="calcW calcH"></output>
+</div>
+<p class="fine" data-zh="计算器使用各模块实测 α 和 β 的均值估算，输入按 16 的倍数中心裁剪。特定图像的实际系数由网络预测。">This estimate uses each block’s mean recorded α and β after center-cropping to multiples of 16. Actual factors depend on the image.</p>
+</div>
+<div class="maskPreview">
+<small data-zh="估算掩码 · 中心 16 × 16 频点">Estimated masks &nbsp; / &nbsp; Center 16 × 16</small>
+<div id="maskWindows"></div>
+<p class="verdict" id="calcVerdict" aria-live="polite"></p>
+</div></div>
+<div class="studyResults">
+<div id="naturalCounts" hidden>
+<div class="row"><h3 data-zh="原模型掩码开启次数">Natural mask openings</h3><a href="natural-masks.csv" download data-zh="逐层记录 ↓">Layer records ↓</a></div>
+<p class="fine" id="naturalNote"></p>
+<div class="scroll dataTable"><table id="naturalTable"><thead><tr><th data-zh="数据集">Dataset</th><th data-zh="任一层开">Any open</th><th data-zh="全部关闭">All closed</th><th data-zh="图像数">Images</th><th>AFLB 1 / 2 / 3</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
+</div>
+<div class="studyObservations">
+<div><h3 data-zh="图像尺寸的影响">The effect of scale</h3><p data-zh="在两个场景的九档尺寸实验中，第三层掩码均在 512 × 512 时首次保留了 4 个频点。另有 1,014 次含重复场景的运行记录，不计入全量测试集的开关统计。">In a nine-size sweep of two scenes, block 3 first kept four bins at 512 × 512 in both. The separate 1,014-run study repeats scenes and cannot give benchmark opening counts.</p></div>
+<div><h3 id="forceHeadline"></h3><p id="forceResult"></p></div>
+</div>
+</div>
+<details id="factors" class="studyFold"><summary data-zh="掩码半径推导与实测 α、β">Radius calculation and measured α and β</summary>
+<p data-zh="竖直半径为 ⌊⌊H/128⌋ × α⌋，水平半径为 ⌊⌊W/128⌋ × β⌋。若某一边长为 256–383，第一次整除得到 2，该方向的系数至少为 0.5 时才会保留频点。">The radii are ⌊⌊H/128⌋ × α⌋ and ⌊⌊W/128⌋ × β⌋. For a feature side between 256 and 383, the first division returns 2. Its factor must reach 0.5 to keep any bins on that axis.</p>
+<div class="scroll dataTable text"><table id="radiusTable"><thead><tr><th data-zh="模块">Block</th><th data-zh="特征图（高 × 宽）">Features (H × W)</th><th data-zh="低频带（高 × 宽）">Band (H × W)</th><th data-zh="竖直半径">Vertical radius</th><th data-zh="水平半径">Horizontal radius</th><th data-zh="最小输入（宽 × 高）">Min. input (W × H)</th></tr></thead><tbody></tbody></table></div>
+<p data-zh="3,042 条掩码记录中的系数在 0.5 附近波动。横条表示范围，圆点表示均值。竖线标出 0.5。">The factors cluster near 0.5 in the 3,042 mask records. Bars show ranges, dots show means and the vertical line marks 0.5.</p>
+<div class="chartCard"><div class="plot" id="factorPlot"></div></div>
+<div class="scroll dataTable"><table id="factorTable"><thead><tr><th data-zh="模块与系数">Block and factor</th><th data-zh="最小值">Minimum</th><th data-zh="均值">Mean</th><th data-zh="最大值">Maximum</th><th data-zh="高于 0.5">Above 0.5</th></tr></thead><tbody></tbody></table></div>
+<div class="row"><a href="masks.csv" download data-zh="下载 3,042 条记录 ↓">Download 3,042 records ↓</a><a href="#denseProbe" data-zh="查看两场景尺寸实验 ↓">Explore the two-scene sweep ↓</a></div>
+</details>
+<details id="audit" class="studyFold"><summary data-zh="梯度检查与权重统计">Gradient checks and checkpoint statistics</summary>
+<p data-zh="我们将 γ 从初始值 0 设为 0.1，使融合项能够传递梯度。使用随机初始化权重，先对 128 × 128 裁剪做一次反向传播，再单独测试掩码开启的 384 × 384 特征图。整数切片使掩码生成器无法通过这条路径接收梯度。增大裁剪或减小 k 可以改变掩码大小，但这条梯度路径仍然断开。">We set γ to 0.1 so its initial value of zero would not suppress gradients. With random weights we ran one backward pass on 128 × 128 patches, then tested an isolated block with an open mask on 384 × 384 features. Integer slicing disconnects the mask generator. A larger crop or smaller k can change the mask size but cannot restore that gradient path.</p>
+<p class="verdict" id="deadTotal"></p>
+<div class="scroll dataTable text"><table id="deadTable"><thead><tr><th data-zh="每层参数">Tensor in each block</th><th data-zh="作用">Role</th><th data-zh="参数数目（1 / 2 / 3）">Values (1 / 2 / 3)</th><th data-zh="默认裁剪">Default crop</th><th data-zh="独立模块开启">Open block</th></tr></thead><tbody></tbody></table></div>
+<p class="fine" data-zh="缺失表示 grad 为 None，全零表示梯度张量存在但每项均为 0。默认尺寸下低频引导为零，所以查询和注意力分数也为零。">Missing means grad is None. Zero means a gradient tensor exists and all its entries are zero. On the default crop, the zero low-frequency guide produces zero queries and logits.</p>
+<div class="split2">
+<div><h4 data-zh="发布权重与初始化分布">Checkpoint vs. initialization</h4>
+<p data-zh="将权重与均匀分布 U(−b, b) 比较，其中 b = 1/√fan_in。掩码生成器的统计量符合初始化分布。仅凭一个检查点无法判断训练过程中参数是否变动。">We compare weights with a uniform draw from U(−b, b), where b = 1/√fan_in. The mask generator fits this distribution. One checkpoint cannot establish whether its weights changed during training.</p>
+<div class="scroll dataTable text"><table id="forensicTable"><thead><tr><th data-zh="分组">Group</th><th data-zh="张量">Tensors</th><th>max |w| / b</th><th>std / init std</th></tr></thead><tbody></tbody></table></div></div>
+<div><h4 data-zh="注意力温度">Attention temperatures</h4>
+<p data-zh="每个模块有四个头。所有 12 个低频查询温度在保留六位小数时相同。权重衰减可能产生这种现象，仍需训练轨迹才能确认。">Each block has four heads. All 12 low-branch temperatures agree to six decimal places. Weight decay could explain this pattern. Confirming the cause would require training history.</p>
+<div class="temps" id="temps"></div></div>
+</div>
+<a href="mask-audit.csv" download data-zh="下载权重统计 ↓">Weight statistics ↓</a>
+</details>
+<details id="force" class="studyFold"><summary data-zh="推理干预 · 分任务比较五种设置">Inference interventions · Five settings by task</summary>
+<p id="forceNote"></p>
+<p data-zh="对照模型使用官方实现。closed 关闭所有掩码，open-1 和 open-5 在每层分别保留 2 × 2 和 10 × 10 个频点。bypass 只保留 η ⊙ X，跳过注意力和掩码计算，表中以横线标记。">The released model is the reference. In each block, closed removes the band, open-1 keeps 2 × 2 bins and open-5 keeps 10 × 10. Bypass returns only η ⊙ X and skips attention and mask computation, marked with a dash.</p>
+<div id="groupButtons" class="buttons"></div>
+<div class="scroll dataTable"><table id="forceTable">
+<thead><tr><th data-zh="测试集">Dataset</th><th data-zh="设置">Setting</th><th data-zh="图像数">Images</th><th data-zh="开启数（1 / 2 / 3）">Open (1 / 2 / 3)</th><th data-zh="输出变化">Changed</th><th>PSNR (dB)</th><th>Δ dB</th><th>SSIM</th><th>Δ SSIM</th><th data-zh="PSNR 升 / 降">PSNR ↑ / ↓</th></tr></thead>
+<tbody></tbody></table></div>
+<p class="fine" id="groupNote"></p>
+<p class="fine" data-zh="自然开启指原模型至少一层掩码非空。变化数指与同图原模型相比至少一个 8 位 RGB 值发生变化的图像数。Δ 为逐图相对原模型的差值均值。本实验固定了权重，论文表 7 则是重新训练的消融实验，两者回答的问题不同。">A mask is naturally open if any block in the released run keeps bins. Changed counts images with at least one different 8-bit RGB value. Δ averages per-image differences from the same reference. We kept the weights fixed. The retraining ablations in Table 7 address a different question.</p>
+<a href="interventions.csv" download data-zh="下载逐图干预记录 ↓">Per-image interventions ↓</a>
+</details>
+</div></section>
 <section id="lab"><div class="wrap"><small>03 &nbsp; / &nbsp; FREQUENCY LAB</small>
 <h2>When does the mask become empty?</h2>
 <div class="maskSummary"><div><p>Across 1,014 runs, the first two decoder blocks always produced empty low-frequency masks. Only 48 runs retained any low frequencies in the third block.</p>
-<p class="fine">Each run records three blocks. Runs include repeated scenes under different conditions. An empty mask can still yield a nonzero attention output. <a href="#traces">Inspect the decoder ↓</a></p></div>
+<p class="fine">Each run records three blocks. Runs include repeated scenes under different conditions. An empty mask can still yield a nonzero attention output. <a href="#traces">Inspect the decoder ↓</a> · <a href="#emptyMask" data-zh="估算掩码半径 ↑">Estimate the radii ↑</a></p></div>
 <div id="maskCounts"><small>Nonempty masks per block</small><!--MASK_COUNTS--></div></div>
 <h3>Same view, different resolution</h3>
 <p>We resized a fixed crop of the glass towers. In block 3, the learned factors barely moved. Rounding the radii down to whole bins changed the central mask from empty to 2 × 2. Select a size to inspect the recorded features.</p>
@@ -165,7 +306,7 @@
 <div class="hero"><div class="intro">
 <!--EXPERIMENTS-->
 <section id="limits"><div class="wrap"><small>LIMITATIONS</small>
-<h2>Where restoration falls short</h2><p>Both metrics improved on 289 of 293 images. Here are the four exceptions. Look at the missing grid lines behind the subject and the darker buildings in the hazy scenes.</p>
+<h2>Where restoration falls short</h2><p><span id="gainExamples"></span> <span data-zh="请观察主体后方缺失的网格线和雾景中变暗的建筑。">Look at the missing grid lines behind the subject and the darker buildings in the hazy scenes.</span></p>
 <div class="buttons" id="failureTabs"></div><div class="triplet" id="failure"></div><p class="fine" id="failureText"></p></div></section>
 <section id="citation"><div class="wrap"><div class="row"><h2>Cite the original paper</h2><button id="copy">Copy BibTeX</button></div>
 <pre id="bib">@inproceedings{cui2025adair,
@@ -179,5 +320,5 @@
 <p>Evaluation images come from BSD68 (color), Rain100L, RESIDE SOTS-Outdoor, GoPro and LOL-v1. See the <a href="https://github.com/c-yn/AdaIR/blob/main/INSTALL.md">authors’ data guide</a> for dataset sources. Visual references for the presentation include <a href="https://rover-xingyu.github.io/LoopViM/">LoopViM</a>, <a href="https://cat-4d.github.io/">CAT4D</a> and <a href="https://kaist-viclab.github.io/AVSR-Diff/">AVSR-Diff</a>.</p>
 <div class="buttons"><a href="masks.csv" download>3,042 mask records ↓</a><a href="conditions.csv" download>Experiment scores ↓</a><a href="https://arxiv.org/abs/2403.14614">arXiv ↗</a></div></details>
 </div></section></main><footer class="wrap row">AdaIR · ICLR 2025 reproduction<a href="#top">Back to top ↑</a></footer>
-<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script>
+<script src="samples.js"></script><script src="data.js"></script><script src="fft.js"></script><script src="lab.js"></script><script src="project.js"></script><script src="insights.js"></script><script src="visuals.js"></script><script src="study/records.js"></script><script src="studio.js"></script><script src="sweep.js"></script><script src="tour.js"></script><script src="spectra.js"></script><script src="audit.js"></script><script src="natural-masks.js"></script><script src="interventions.js"></script><script src="explain.js"></script>
 <script src="scores.js"></script><script src="gains.js"></script></body></html>

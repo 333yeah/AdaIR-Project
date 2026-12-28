@@ -29,9 +29,12 @@ for r in samples:
     im.thumbnail((250,160))
     im.save(W/r['thumb'],quality=86)
 def rows(f):return list(csv.DictReader(f.open(encoding='utf-8-sig')))
+# Keep the four illustrated examples separate from the full evaluation.
+illustrated=[('derain', 'rain-024'), ('dehaze', '0022_0.8_0.08'), ('dehaze', '0093_0.8_0.08'), ('dehaze', '0337_0.8_0.08')]
 fails=[]
 for row in rows(P/'metrics.csv'):
     if min(float(row['gain_psnr_db']),float(row['gain_ssim']))>=0:continue
+    if (row['task'],row['id']) not in illustrated:continue
     fails.append(row)
     for k in ['input','restored','target']:
         cp(P/row['task']/row['id']/(k+'.png'),'limits/'+row['id']+'/'+k+'.png')

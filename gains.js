@@ -10,28 +10,57 @@
     ['saved', IMAGE_SCORES.filter(row => samples.has(key(row)) || exceptions.has(key(row)))]
   ]);
   for (const {task} of EVALS) groups.set(task, IMAGE_SCORES.filter(row => row.task === task));
-  const scopes = {all: 'All images', drops: 'Either score fell', saved: 'With image comparisons'};
-  options(scope, [...groups].filter(([, rows]) => rows.length).map(([id, rows]) =>
-    [id, (scopes[id] || sets[id]) + ' (' + rows.length + ')']));
+
+  const setName = task => task === 'denoise_25' ? 'BSD68 σ=25' : sets[task];
+  const t = (en, zh) => document.documentElement.lang.startsWith('zh') ? zh : en;
+  const count = n => n.toLocaleString('en-US');
+  const drops = groups.get('drops');
+  const improved = count(IMAGE_SCORES.filter(r => r.gain_psnr_db > 0 && r.gain_ssim > 0).length);
+  const total = count(IMAGE_SCORES.length), lost = count(drops.length);
+  const psnr = count(drops.filter(r => r.gain_psnr_db < 0).length);
+  const ssim = count(drops.filter(r => r.gain_ssim < 0).length);
+  const both = count(drops.filter(r => r.gain_psnr_db < 0 && r.gain_ssim < 0).length);
+  const illustrated = count(drops.filter(r => exceptions.has(key(r))).length);
+
+  function describe() {
+    $('gainSummary').textContent = t(
+      `Both scores rose on ${improved} of ${total} images. Among the ${lost} exceptions, PSNR fell on ${psnr} images, SSIM on ${ssim} and both on ${both}.`,
+      `${total} 张图像中，${improved} 张的两项指标均提升。其余 ${lost} 张中，${psnr} 张 PSNR 下降，${ssim} 张 SSIM 下降，${both} 张两项均下降。`);
+    $('gainAvailability').textContent = t(
+      `Comparisons are available for ${samples.size} demo images and ${illustrated} of the ${lost} images with a drop.`,
+      `可查看对照图的有 ${samples.size} 张演示图像和 ${lost} 张指标下降图像中的 ${illustrated} 张。`);
+    $('gainExamples').textContent = t(
+      `These ${illustrated} examples come from the ${lost} images where PSNR or SSIM fell.`,
+      `以下 ${illustrated} 个示例选自 PSNR 或 SSIM 下降的 ${lost} 张图像。`);
+
+    const scopes = {all: t('All images', '全部图像'), drops: t('Either score fell', '任一指标下降'),
+      saved: t('With image comparisons', '有对照图')};
+    const previous = scope.value || 'all';
+    options(scope, [...groups].filter(([, rows]) => rows.length).map(([id, rows]) =>
+      [id, (scopes[id] || setName(id)) + ' (' + count(rows.length) + ')']));
+    scope.value = previous;
+  }
 
   const metrics = {
-    psnr_db: {name: 'PSNR', label: 'PSNR (dB)', digits: 2, step: 10},
-    ssim: {name: 'SSIM', label: 'SSIM', digits: 4, step: 0.2}
+    psnr_db: {name: 'PSNR', label: 'PSNR (dB)', digits: 2, binsPerUnit: 1, binsPerTick: 10},
+    ssim: {name: 'SSIM', label: 'SSIM', digits: 4, binsPerUnit: 40, binsPerTick: 8}
   };
   let metric = 'psnr_db', rows = [];
   let selected = IMAGE_SCORES.find(row => key(row) === 'derain/rain-024') || IMAGE_SCORES[0];
   const gain = row => row['gain_' + metric];
   const ascending = (a, b) => gain(a) - gain(b);
   const signed = (value, digits) => (value > 0 ? '+' : '') + fixed(value, digits);
-  const dots = new Map();
+  const binFor = new Map(), bins = new Map();
 
   function inspect(row) {
-    dots.get(selected)?.classList.remove('selected');
+    plot.querySelector('.selected')?.classList.remove('selected');
     selected = row;
-    dots.get(row).classList.add('selected');
+    const bar = binFor.get(row);
+    bar.classList.add('selected');
+    $('gainBinInfo').textContent = bar.title;
     picker.value = key(row);
-    $('gainRank').textContent = (picker.selectedIndex + 1) + ' / ' + rows.length;
-    $('gainSet').textContent = sets[row.task] + ' · ' + row.id;
+    $('gainRank').textContent = count(picker.selectedIndex + 1) + ' / ' + count(rows.length);
+    $('gainSet').textContent = setName(row.task) + ' · ' + row.id;
     $('gainScores').replaceChildren();
     for (const [field, {label, digits}] of Object.entries(metrics)) {
       const tr = $('gainScores').insertRow();
@@ -53,16 +82,16 @@
       link.onclick = null;
     } else if (exception !== undefined) {
       link.href = '#limits';
-      link.textContent = 'View input, restoration and target';
+      link.textContent = t('View input, restoration and target', '查看输入图、复原图和参考图');
       link.onclick = () => failure(exception);
     } else {
       link.href = '#demo';
-      link.textContent = 'Compare in the demo';
+      link.textContent = t('Compare in the demo', '在演示中对比');
       link.onclick = () => display(row.task, sample);
     }
     if (link.hidden) return;
     const assets = group(row.task)[sample]?.assets;
-    for (const [file, title] of [['input', 'Input'], ['restored', 'AdaIR'], ['target', 'Target']]) {
+    for (const [file, title] of [['input', t('Input', '输入')], ['restored', 'AdaIR'], ['target', t('Target', '参考图')]]) {
       const figure = document.createElement('figure'), image = new Image();
       image.loading = 'lazy';
       image.alt = title + ' for ' + row.id;
@@ -74,59 +103,50 @@
     }
   }
 
-  function browse(preferred = selected) {
+  function browse() {
     rows = [...groups.get(scope.value)].sort(ascending);
-    $('gainOrder').textContent = 'Image by ' + metrics[metric].name + ' gain, lowest first';
+    const {name} = metrics[metric];
+    $('gainOrder').textContent = t(name + ' gain, lowest first', name + ' 增益从低到高');
     options(picker, rows.map(row => [key(row), row.id]));
     const visible = new Set(rows);
-    for (const [record, dot] of dots) dot.classList.toggle('muted', !visible.has(record));
-    inspect(visible.has(preferred) ? preferred : rows[0]);
-  }
-
-  // Keep the exact horizontal position. Stack nearby scores on alternate sides
-  // of the centre line, reusing a lane once its last dot is far enough away.
-  function pack(track) {
-    const width = track.clientWidth, spacing = width < 350 ? 5 : 7;
-    const lanes = [];
-    for (const dot of track.querySelectorAll('.gain-dot')) {
-      const x = parseFloat(dot.style.left) * width / 100;
-      let lane = lanes.findIndex(last => x - last >= spacing);
-      if (lane < 0) lane = lanes.length;
-      lanes[lane] = x;
-      const offset = lane % 2 ? -(lane + 1) / 2 : lane / 2;
-      dot.style.top = 'calc(50% + ' + (offset * spacing) + 'px)';
+    for (const [bar, records] of bins) {
+      const matches = records.filter(record => visible.has(record));
+      bar.dataset.matches = matches.length;
+      bar.disabled = !matches.length;
+      const n = records.length, m = matches.length;
+      const label = scope.value === 'all'
+        ? t(n + (n === 1 ? ' image' : ' images'), n + ' 张')
+        : t(`${m} of ${n} in filter`, `${n} 张中有 ${m} 张符合筛选条件`);
+      bar.title = bar.dataset.range + ' · ' + label;
+      bar.onclick = () => inspect(matches[(matches.indexOf(selected) + 1) % matches.length]);
     }
-    track.style.minHeight = Math.max(34, lanes.length * spacing + 14) + 'px';
-    track.style.setProperty('--diameter', (spacing - 1) + 'px');
+    inspect(visible.has(selected) ? selected : rows[0]);
   }
-
-  // Observe the outer width only. Changing a lane's height must not trigger a repack.
-  let plotWidth = 0;
-  new ResizeObserver(() => {
-    if (plotWidth === plot.clientWidth) return;
-    plotWidth = plot.clientWidth;
-    plot.querySelectorAll('.gain-track').forEach(pack);
-  }).observe(plot);
 
   function draw() {
-    dots.clear();
-    const {label, digits, step} = metrics[metric];
-    const values = IMAGE_SCORES.map(gain);
-    const start = Math.min(-1, Math.floor(Math.min(...values) / step));
-    const end = Math.max(1, Math.ceil(Math.max(...values) / step));
-    const position = v => ((v / step - start) / (end - start) * 100) + '%';
-    plot.innerHTML = '<div class="gain-head"><span>Test set</span><span>' + label +
-      ' gain</span><span>Median</span><span>Improved</span></div>';
+    bins.clear();
+    binFor.clear();
+    // Integer bin indices keep the two sides of zero separate, including tiny negative gains.
+    const {label, digits, binsPerUnit, binsPerTick} = metrics[metric];
+    const index = record => Math.floor(gain(record) * binsPerUnit);
+    const indices = IMAGE_SCORES.map(index);
+    const start = Math.min(-1, Math.floor(Math.min(...indices) / binsPerTick)) * binsPerTick;
+    const end = Math.max(1, Math.ceil((Math.max(...indices) + 1) / binsPerTick)) * binsPerTick;
+    const position = i => (i - start) / (end - start) * 100 + '%';
+    plot.innerHTML = '<div class="gain-head"><span>' + t('Test set', '测试集') + '</span><span>' +
+      label + t(' gain', ' 增益') + '</span><span>' + t('Median', '中位数') +
+      '</span><span>' + t('Improved', '提升数') + '</span></div>';
     const axis = document.createElement('div');
     axis.className = 'gain-axis';
-    for (let i = start; i <= end; i++) {
+    for (let i = start; i <= end; i += binsPerTick) {
       const tick = document.createElement('span');
-      tick.style.left = position(i * step);
-      tick.textContent = Number((i * step).toFixed(1));
+      tick.style.left = position(i);
+      tick.textContent = i / binsPerUnit;
       axis.append(tick);
     }
     plot.style.setProperty('--zero', position(0));
-    plot.style.setProperty('--step', 100 / (end - start) + '%');
+    plot.style.setProperty('--step', 100 * binsPerTick / (end - start) + '%');
+    plot.style.setProperty('--bins', end - start);
 
     for (const {task} of EVALS) {
       const sorted = [...groups.get(task)].sort(ascending);
@@ -135,39 +155,32 @@
       const row = document.createElement('div');
       row.className = 'gain-row';
       row.dataset.task = task;
-      row.innerHTML = '<strong>' + sets[task] + '</strong><div class="gain-track" aria-hidden="true"></div>' +
+      row.innerHTML = '<strong>' + setName(task) + '</strong><div class="gain-track"></div>' +
         '<span class="gain-median">' + signed(median, digits) + '</span>' +
-        '<span class="gain-count">' + sorted.filter(r => gain(r) > 0).length + ' / ' + n + '</span>';
+        '<span class="gain-count">' + count(sorted.filter(r => gain(r) > 0).length) + ' / ' + count(n) + '</span>';
+
       const track = row.querySelector('.gain-track');
-      for (const record of sorted) {
-        const dot = document.createElement('span');
-        dot.className = 'gain-dot' + (gain(record) < 0 ? ' drop' : '');
-        dot.dataset.id = record.id;
-        dot.title = record.id + ' · ' + signed(gain(record), digits);
-        dot.style.left = position(gain(record));
-        track.append(dot);
-        dots.set(record, dot);
-      }
-      // Sparse rows and small screens need a larger hit area than the dots.
-      track.onclick = event => {
-        let nearest, distance = 16;
-        for (const record of sorted) {
-          const box = dots.get(record).getBoundingClientRect();
-          const d = Math.hypot(box.x + box.width / 2 - event.clientX, box.y + box.height / 2 - event.clientY);
-          if (d < distance) { nearest = record; distance = d; }
-        }
-        if (!nearest) return;
-        if (rows.includes(nearest)) inspect(nearest);
-        else {
-          scope.value = 'all';
-          browse(nearest);
-        }
-      };
+      const buckets = Array.from({length: end - start}, () => []);
+      for (const record of sorted) buckets[index(record) - start].push(record);
+      const peak = Math.max(...buckets.map(bucket => bucket.length));
+      buckets.forEach((records, i) => {
+        if (!records.length) return;
+        const bar = document.createElement('button');
+        bar.className = 'gain-bin' + (i + start < 0 ? ' loss' : '');
+        bar.tabIndex = -1; // The adjacent select and arrow buttons cover every image by keyboard.
+        bar.style.gridColumn = i + 1;
+        bar.style.setProperty('--height', (100 * records.length / peak) + '%');
+        bar.dataset.count = records.length;
+        const from = (start + i) / binsPerUnit, to = (start + i + 1) / binsPerUnit;
+        bar.dataset.range = setName(task) + ' · ' + from + ' ≤ Δ' + metrics[metric].name + ' < ' + to +
+          (metric === 'psnr_db' ? ' dB' : '');
+        track.append(bar);
+        bins.set(bar, records);
+        for (const record of records) binFor.set(record, bar);
+      });
       plot.append(row);
     }
     plot.append(axis);
-    plotWidth = plot.clientWidth;
-    plot.querySelectorAll('.gain-track').forEach(pack);
     browse();
   }
 
@@ -178,9 +191,14 @@
       draw();
     };
   }
-  scope.onchange = () => browse();
+  scope.onchange = browse;
   picker.onchange = () => inspect(rows[picker.selectedIndex]);
   $('gainPrev').onclick = () => inspect(rows[(picker.selectedIndex + rows.length - 1) % rows.length]);
   $('gainNext').onclick = () => inspect(rows[(picker.selectedIndex + 1) % rows.length]);
-  draw();
+  function render() {
+    describe();
+    draw();
+  }
+  new MutationObserver(render).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
+  render();
 })();
