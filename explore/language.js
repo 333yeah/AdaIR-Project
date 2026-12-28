@@ -36,6 +36,13 @@
     'Compare with input': '与输入对比',
     Dataset: '数据集',
     Task: '任务',
+    Coverage: '覆盖情况',
+    Pairs: '图像对数',
+    'Median ms': '耗时中位数 (ms)',
+    'Peak MiB': '峰值显存 (MiB)',
+    'Δ = ours − paper, calculated from the displayed values.': 'Δ = 实测值 − 论文值，按表中显示的数值计算。',
+    'Bars show the paper above our reproduction.': '上方条形表示论文结果，下方表示复现结果。',
+    'SSIM is shown to three decimals to match Table 5.': 'SSIM 与表 5 一致，保留三位小数。',
     Ours: '实测',
     Gain: '增益',
     Output: '输出',
@@ -298,7 +305,12 @@
       const key = node.data.trim();
       if (!originals.has(node)) originals.set(node, node.data);
       if (Object.hasOwn(labels, key)) node.data = node.data.replace(key, labels[key]);
-      else if (node.parentElement?.id === 'stepText') {
+      else if (node.parentElement?.matches('#replica .coverage')) {
+        node.data = node.data.replace(/^Full · /, '全量 · ').replace(/^Sample · /, '抽样 · ');
+      } else if (node.parentElement?.matches('#bench button') && key.endsWith(' ↗')) {
+        const task = key.slice(0, -2);
+        if (Object.hasOwn(labels, task)) node.data = labels[task] + ' ↗';
+      } else if (node.parentElement?.id === 'stepText') {
         const nums = key.match(/\d+(?:\.\d+)?/g);
         if (key.startsWith('The center retains') && nums?.length === 1)
           node.data =

@@ -15,6 +15,20 @@ const base = process.env.SITE || 'http://127.0.0.1:8100/';
     await english();
     await p.click('#language');
     assert.match(await p.innerText('#results h3'), /1,794 对/);
+    assert.match(await p.innerText('#gainSummary'), /1,794 .*1,769 .*25 /);
+    const coverage = p.locator('#replica .coverage');
+    const counts = [15, 68, 100, 500, 1111];
+    assert.deepEqual(await coverage.allTextContents(), counts.map(n => '全量 · ' + n + '/' + n));
+    await p.locator('#compareMode button').last().click();
+    assert.match(await p.innerText('#compareNote'), /保留三位小数/);
+    await p.locator('#tableMode button').last().click();
+    assert.match(await p.innerText('#bench'), /峰值显存/);
+    assert.match(await p.innerText('#bench'), /去模糊 ↗/);
+    await p.click('#language');
+    await english();
+    assert.deepEqual(await coverage.allTextContents(), counts.map(n => 'Full · ' + n + '/' + n));
+    assert.match(await p.innerText('#bench'), /Peak MiB/);
+    await p.click('#language');
     await p.reload();
     await english();
     await p.click('#language');
@@ -110,6 +124,18 @@ const base = process.env.SITE || 'http://127.0.0.1:8100/';
     assert.equal(await p.innerText('#page'), '2 / 5');
     await p.click('#lang');
     assert.equal(await p.innerText('#lang'), '中文');
+    for (const view of ['blind', 'fft', 'talk']) {
+      await tab(view);
+      await p.click('#lang');
+      await p.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: null, configurable: true }));
+      await p.click('#share');
+      const shared = new URL(await p.innerText('#message'));
+      assert.equal(shared.searchParams.get('view'), view);
+      assert.equal(shared.searchParams.has('lang'), false);
+      await p.goto(shared.href);
+      await english();
+      assert(await p.isVisible('#' + view));
+    }
     for (const width of [320, 390, 1280]) {
       await p.setViewportSize({ width, height: 800 });
       for (const view of ['talk', 'blind', 'fft', 'map']) {
